@@ -32,7 +32,7 @@ prefs_schema <- function(version = NULL, quiet = FALSE) {
     ))
   }
 
-  if (identical(v_rstudio, v_closest_release[[1]])) {
+  if (isTRUE(v_rstudio == v_closest_release[[1]])) {
     prefs_closest <- rsprefs::prefs_rstudio_v[[names(v_closest_release)[[1]]]]
     return(augment_prefs_rstudio(prefs_closest))
   }

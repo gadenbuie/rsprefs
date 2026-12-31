@@ -32,7 +32,10 @@ test_that("closest release uses the requested version and semantic order", {
 })
 
 test_that("normalized exact versions use the bundled schema", {
-  local_schema_fallback()
+  local_mocked_bindings(
+    prefs_schema_prepare = function(...) stop("download should not happen"),
+    augment_prefs_rstudio = identity
+  )
 
   expect_identical(
     prefs_schema("1.3.959.0", quiet = TRUE),
