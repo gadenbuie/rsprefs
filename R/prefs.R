@@ -17,9 +17,13 @@
 #' @param path A GitHub gist ID or local path where the snapshot should be
 #'   saved. To create a new public gist, set `path = "new gist"`. For a new
 #'   private gist, use `path = "new private gist"`.
-#' @param include Names of RStudio preferences to include. If provided, only
-#'   these preferences are included. See [prefs_rstudio] for preference names.
-#' @param exclude Names of RStudio preferences to exclude from the snapshot. See
+#' @param include Exact names of RStudio preferences to include. Explicit
+#'   inclusion takes precedence over `source`, `exclude`, and
+#'   `exclude_os_prefs`. Included names are kept regardless of their source,
+#'   even when also excluded or machine-specific. Unknown names warn and are
+#'   omitted. See [prefs_rstudio] for preference names.
+#' @param exclude Exact names of RStudio preferences to exclude from the
+#'   snapshot. Names also supplied to `include` are retained. See
 #'   [prefs_rstudio] for all of the preference names.
 #' @param source The source of the current preference value. Preferences are set
 #'   at different levels, from lowest to highest precedence:
@@ -110,7 +114,7 @@ snapshot_prefs_save <- function(
     exclude_os_prefs = exclude_os_prefs
   )
   prefs_snap[["$rstudio_version"]] <- as.character(
-    rstudioapi::versionInfo()$version
+    rstudio_version_info()$version
   )
 
   if (is_gist(path)) {
@@ -150,7 +154,7 @@ snapshot_prefs_use <- function(
   }
 
   snap <- snaps[[name]]
-  this_version <- as.character(rstudioapi::versionInfo()$version)
+  this_version <- as.character(rstudio_version_info()$version)
   snap_version <- snap[["$rstudio_version"]] %||% "unknown version"
   if (!identical(snap_version, this_version)) {
     cli::cli_warn(c(
@@ -388,6 +392,10 @@ prefs_user_read <- function(path = NULL) {
   jsonlite::read_json(path)
 }
 
+rstudio_version_info <- function() {
+  rstudioapi::versionInfo()
+}
+
 rstudio_all_prefs <- function() {
   requires_rstudioapi()
   tryCatch(
@@ -436,6 +444,23 @@ prefs_rstudio_read <- function(
   }
 
   if (!is.null(include)) {
+    unknown <- setdiff(include, prefs$preference)
+    if (length(unknown)) {
+      cli::cli_warn(
+        "Unknown RStudio preference{?s} in {.arg include}: {.val {unknown}}."
+      )
+    }
+
+    conflicts <- intersect(include, exclude)
+    if (length(conflicts)) {
+      cli::cli_warn(
+        c(
+          "Preference{?s} in both {.arg include} and {.arg exclude}: {.val {conflicts}}.",
+          "i" = "{.arg include} takes precedence."
+        )
+      )
+    }
+
     prefs <- finalize_prefs(prefs[prefs$preference %in% include, ])
     return(prefs)
   }

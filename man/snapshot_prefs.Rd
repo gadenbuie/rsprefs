@@ -43,10 +43,14 @@ would be included in the snapshot.
 saved. To create a new public gist, set \code{path = "new gist"}. For a new
 private gist, use \code{path = "new private gist"}.}
 
-\item{include}{Names of RStudio preferences to include. If provided, only
-these preferences are included. See \link{prefs_rstudio} for preference names.}
+\item{include}{Exact names of RStudio preferences to include. Explicit
+inclusion takes precedence over \code{source}, \code{exclude}, and
+\code{exclude_os_prefs}. Included names are kept regardless of their source,
+even when also excluded or machine-specific. Unknown names warn and are
+omitted. See \link{prefs_rstudio} for preference names.}
 
-\item{exclude}{Names of RStudio preferences to exclude from the snapshot. See
+\item{exclude}{Exact names of RStudio preferences to exclude from the
+snapshot. Names also supplied to \code{include} are retained. See
 \link{prefs_rstudio} for all of the preference names.}
 
 \item{source}{The source of the current preference value. Preferences are set
