@@ -124,7 +124,11 @@ gist_prefs_read <- function(gist = NULL) {
 }
 
 gist_read_raw <- function(url) {
-  paste(readLines(url, warn = FALSE), collapse = "\n")
+  contents <- gh::gh(
+    url,
+    .send_headers = c(Accept = "application/vnd.github.raw")
+  )
+  paste(contents, collapse = "\n")
 }
 
 gist_prefs_write <- function(prefs, gist = NULL) {
