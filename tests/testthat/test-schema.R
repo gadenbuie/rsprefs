@@ -12,10 +12,11 @@ test_that("exact bundled schema versions return directly", {
     prefs_schema_prepare = function(...) stop("download should not happen")
   )
 
-  expect_identical(
-    prefs_schema("1.3.959"),
-    rsprefs::prefs_rstudio_v[["1.3.959"]]
-  )
+  schema <- prefs_schema("1.3.959")
+  expect_s3_class(schema, "rs_pref_list")
+  expect_identical(names(schema), names(rsprefs::prefs_rstudio_v[["1.3.959"]]))
+  expect_true(is.function(schema[[1]]$get))
+  expect_true(is.function(schema[[1]]$set))
 })
 
 test_that("closest release uses the requested version and semantic order", {

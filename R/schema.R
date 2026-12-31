@@ -18,7 +18,7 @@
 #' @export
 prefs_schema <- function(version = NULL, quiet = FALSE) {
   if (!is.null(version) && version %in% names(rsprefs::prefs_rstudio_v)) {
-    return(rsprefs::prefs_rstudio_v[[version]])
+    return(augment_prefs_rstudio(rsprefs::prefs_rstudio_v[[version]]))
   }
 
   v_rstudio <- rstudio_version(version)
@@ -38,7 +38,7 @@ prefs_schema <- function(version = NULL, quiet = FALSE) {
   }
 
   cache_dir <- prefs_schema_cache_dir()
-  path <- fs::path(cache_dir, version, ext = "rds")
+  path <- fs::path(cache_dir, as.character(v_rstudio), ext = "rds")
   if (fs::file_exists(path)) {
     cached <- tryCatch(
       readRDS(path),
