@@ -1,6 +1,9 @@
 test_that("invalid and directory destinations fail without being moved", {
-  expect_error(prefs_user_write(list(), path = c("one", "two")), "length")
-  expect_error(prefs_user_write(list(), path = NA_character_), "missing")
+  expect_error(
+    prefs_user_write(list(), path = c("one", "two")),
+    "single string"
+  )
+  expect_error(prefs_user_write(list(), path = NA_character_), "NA")
 
   path <- tempfile("rsprefs-directory-")
   dir.create(path)

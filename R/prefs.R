@@ -80,12 +80,7 @@ snapshot_prefs_save <- function(
   preview = FALSE
 ) {
   requires_rstudioapi(has_fun = "readRStudioPreference")
-  checkmate::assert_character(
-    name,
-    len = 1,
-    any.missing = FALSE,
-    null.ok = TRUE
-  )
+  check_string(name, allow_na = FALSE, allow_null = TRUE)
 
   if (isTRUE(preview) || is.null(name)) {
     prefs <- prefs_rstudio_read(
@@ -156,7 +151,7 @@ snapshot_prefs_use <- function(
     return(snapshot_prefs_list(path, verbose = missing(verbose) || verbose))
   }
 
-  checkmate::assert_character(name, len = 1, any.missing = FALSE)
+  check_string(name, allow_na = FALSE)
 
   if (!name %in% names(snaps)) {
     cli::cli_abort(c(
@@ -286,7 +281,7 @@ prefs_user_write <- function(
 ) {
   path <- path %||% prefs_gist_default() %||% prefs_user_path_default()
   if (!is_gist(path)) {
-    checkmate::assert_character(path, len = 1, any.missing = FALSE)
+    check_string(path, allow_na = FALSE)
   }
 
   gist <- maybe_gist(path)
@@ -408,7 +403,7 @@ prefs_user_read <- function(path = NULL) {
     return(gist_prefs_read(gist))
   }
 
-  checkmate::assert_character(path, len = 1, any.missing = FALSE)
+  check_string(path, allow_na = FALSE)
   if (!is_url(path) && !fs::file_exists(path)) {
     cli::cli_abort("{.path {path}} does not exist")
   }
@@ -448,18 +443,8 @@ prefs_rstudio_read <- function(
   exclude_os_prefs = TRUE
 ) {
   requires_rstudioapi(has_fun = "readRStudioPreference")
-  checkmate::assert_character(
-    include,
-    min.len = 1,
-    any.missing = FALSE,
-    null.ok = TRUE
-  )
-  checkmate::assert_character(
-    exclude,
-    min.len = 1,
-    any.missing = FALSE,
-    null.ok = TRUE
-  )
+  check_character(include, allow_na = FALSE, allow_null = TRUE)
+  check_character(exclude, allow_na = FALSE, allow_null = TRUE)
 
   source <- match.arg(
     source %||% "all",
@@ -589,7 +574,7 @@ prefs_preview_diff <- function(prefs, exclude_os_prefs = TRUE) {
 
 #' @export
 print.rsprefs_preview <- function(x, ..., n = 20L) {
-  checkmate::assert_int(n, lower = 0, null.ok = TRUE)
+  check_number_whole(n, min = 0, allow_null = TRUE)
   total <- nrow(x)
   if (!is.null(n) && total > n) {
     x <- x[seq_len(n), ]
@@ -895,7 +880,7 @@ as_rs_pref_list <- function(x, name = NULL) {
 print.rs_pref_list <- function(x, ..., n = NULL) {
   snap_name <- attr(x, "snap_name", exact = TRUE)
   if (!is.infinite(n %||% 1)) {
-    checkmate::assert_int(n, null.ok = TRUE)
+    check_number_whole(n, allow_null = TRUE)
   }
   total <- length(x)
   if (is.null(n)) {

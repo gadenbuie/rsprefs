@@ -1,9 +1,5 @@
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
-is_null <- function(x) {
-  vapply(x, is.null, logical(1))
-}
-
 is_url <- function(x) {
   if (is.null(x)) {
     return(FALSE)
@@ -40,11 +36,11 @@ requires_rstudioapi <- function(
 }
 
 rd_describe_schema <- function(schema) {
-  #' @format A data frame with 255 rows and 10 variables:
-  #' \describe{
-  #'   \item{\code{NAME}}{[TYPE] DESCRIPTION}
-  #'   ...
-  #' }
+  # ' @format A data frame with 255 rows and 10 variables:
+  # ' \describe{
+  # '   \item{\code{NAME}}{[TYPE] DESCRIPTION}
+  # '   ...
+  # ' }
 
   title <- sprintf("A list with %d items:", length(schema))
   items <- purrr::map_chr(schema, function(pref) {

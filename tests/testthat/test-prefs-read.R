@@ -3,7 +3,7 @@ test_that("preview names and source arguments are validated", {
 
   expect_error(
     snapshot_prefs_save(name = 1, preview = TRUE),
-    "character"
+    "single string"
   )
   expect_error(
     prefs_rstudio_read(include = "editor_theme", source = "bogus"),

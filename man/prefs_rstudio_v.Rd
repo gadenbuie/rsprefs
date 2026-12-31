@@ -5,7 +5,7 @@
 \alias{prefs_rstudio_v}
 \title{prefs_rstudio_v}
 \format{
-A list with preferences from 10 released
+A list with preferences from 29 released
 versions of RStudio.
 }
 \source{

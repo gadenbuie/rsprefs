@@ -25,14 +25,20 @@ all preferences regardless of source.}
 \item{verbose}{Prints or suppress informative output}
 
 \item{...}{
-  Arguments passed on to \code{\link[=snapshot_prefs_save]{snapshot_prefs_save}}
+  Arguments passed on to \code{\link{snapshot_prefs_save}}
   \describe{
-    \item{\code{include}}{Names of RStudio preferences to include. If provided, only
-these preferences are included. See \link{prefs_rstudio} for preference names.}
-    \item{\code{exclude}}{Names of RStudio preferences to exclude from the snapshot. See
+    \item{\code{include}}{Exact names of RStudio preferences to include. Explicit
+inclusion takes precedence over \code{source}, \code{exclude}, and
+\code{exclude_os_prefs}. Included names are kept regardless of their source,
+even when also excluded or machine-specific. Unknown names warn and are
+omitted. See \link{prefs_rstudio} for preference names.}
+    \item{\code{exclude}}{Exact names of RStudio preferences to exclude from the
+snapshot. Names also supplied to \code{include} are retained. See
 \link{prefs_rstudio} for all of the preference names.}
     \item{\code{exclude_os_prefs}}{Excludes operating-system or machine-dependent
-system preferences from the snapshot or the snapshot restore.}
+system preferences from the snapshot or the snapshot restore. This improves
+portability but is not a privacy filter and does not guarantee removal of
+secrets, local paths, or other machine details.}
   }}
 }
 \value{

@@ -13,14 +13,13 @@ BugReports: https://github.com/gadenbuie/rsprefs/issues
 Depends:
     R (>= 3.5)
 Imports:
-    checkmate,
     cli,
     fs,
     gh,
     jsonlite,
     purrr,
     rappdirs,
-    rlang,
+    rlang (>= 1.1.0),
     rstudioapi
 Suggests:
     testthat (>= 3.1.7)
@@ -31,4 +30,4 @@ Config/Needs/website: gadenbuie/grkgdown
 Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.2.3
+Config/roxygen2/version: 8.0.0
