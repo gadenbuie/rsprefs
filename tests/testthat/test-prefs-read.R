@@ -1,3 +1,16 @@
+test_that("preview names and source arguments are validated", {
+  local_fake_rstudio_prefs()
+
+  expect_error(
+    snapshot_prefs_save(name = 1, preview = TRUE),
+    "character"
+  )
+  expect_error(
+    prefs_rstudio_read(include = "editor_theme", source = "bogus"),
+    "arg"
+  )
+})
+
 test_that("include wins over exclude", {
   local_fake_rstudio_prefs()
 

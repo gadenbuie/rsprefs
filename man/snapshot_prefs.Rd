@@ -84,7 +84,7 @@ included in the snapshot, but does not save or apply them.}
 \value{
 \code{snapshot_prefs_use()} and \code{snapshot_prefs_undo()} invisibly return
 a data frame with one row per preference and columns \code{preference},
-\code{status}, \code{current}, \code{incoming}, \code{reason}, and \code{error}. Status is one of
+\code{status}, \code{reason}, \code{current}, \code{incoming}, and \code{error}. Status is one of
 \code{updated}, \code{unchanged}, \code{unsupported}, or \code{failed}; failed outcomes retain
 the original condition in \code{error}. With \code{preview = TRUE},
 \code{snapshot_prefs_use()} visibly returns this data frame without applying

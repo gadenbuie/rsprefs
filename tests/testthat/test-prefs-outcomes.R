@@ -119,6 +119,33 @@ test_that("verbose progress does not report failed writes as done", {
   expect_identical(events, "failed")
 })
 
+test_that("consecutive undo pushes have unique ordered keys", {
+  first <- prefs_undo_push(list(font_size = 10L))
+  second <- prefs_undo_push(list(font_size = 12L))
+  on.exit(
+    rm(list = c(first, second), envir = .prefs_undo),
+    add = TRUE
+  )
+
+  expect_false(identical(first, second))
+  expect_identical(sort(c(first, second), decreasing = TRUE)[1], second)
+})
+
+test_that("failed undo keeps its recovery entry", {
+  assign("undo-failure", list(font_size = 12L), envir = .prefs_undo)
+  on.exit(
+    if (exists("undo-failure", envir = .prefs_undo, inherits = FALSE)) {
+      rm("undo-failure", envir = .prefs_undo)
+    }
+  )
+  local_mocked_bindings(
+    prefs_rstudio_write = function(...) stop("simulated undo failure")
+  )
+
+  expect_error(snapshot_prefs_undo(), "simulated undo failure")
+  expect_true(exists("undo-failure", envir = .prefs_undo, inherits = FALSE))
+})
+
 test_that("undo forwards verbosity and disables nested undo", {
   observed <- list()
   local_mocked_bindings(

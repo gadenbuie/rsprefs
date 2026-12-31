@@ -46,7 +46,7 @@
 #'
 #' @return `snapshot_prefs_use()` and `snapshot_prefs_undo()` invisibly return
 #'   a data frame with one row per preference and columns `preference`,
-#'   `status`, `current`, `incoming`, `reason`, and `error`. Status is one of
+#'   `status`, `reason`, `current`, `incoming`, and `error`. Status is one of
 #'   `updated`, `unchanged`, `unsupported`, or `failed`; failed outcomes retain
 #'   the original condition in `error`. With `preview = TRUE`,
 #'   `snapshot_prefs_use()` visibly returns this data frame without applying
@@ -80,6 +80,12 @@ snapshot_prefs_save <- function(
   preview = FALSE
 ) {
   requires_rstudioapi(has_fun = "readRStudioPreference")
+  checkmate::assert_character(
+    name,
+    len = 1,
+    any.missing = FALSE,
+    null.ok = TRUE
+  )
 
   if (isTRUE(preview) || is.null(name)) {
     prefs <- prefs_rstudio_read(
@@ -90,13 +96,6 @@ snapshot_prefs_save <- function(
     )
     return(as_rs_pref_list(prefs, name = if (!missing(name)) name))
   }
-
-  checkmate::assert_character(
-    name,
-    len = 1,
-    any.missing = FALSE,
-    null.ok = TRUE
-  )
 
   if (is_url(path)) {
     cli::cli_abort(
@@ -221,8 +220,9 @@ snapshot_prefs_undo <- function(verbose = TRUE) {
   }
   stack <- sort(stack, decreasing = TRUE)
   last <- .prefs_undo[[stack[[1]]]]
-  on.exit(rm(list = stack[[1]], envir = .prefs_undo))
-  prefs_rstudio_write(last, verbose = verbose, with_undo = FALSE)
+  result <- prefs_rstudio_write(last, verbose = verbose, with_undo = FALSE)
+  rm(list = stack[[1]], envir = .prefs_undo)
+  invisible(result)
 }
 
 #' Reset Preferences to the RStudio Default
@@ -461,6 +461,12 @@ prefs_rstudio_read <- function(
     null.ok = TRUE
   )
 
+  source <- match.arg(
+    source %||% "all",
+    c("all", "project", "user", "system", "computed", "default"),
+    several.ok = TRUE
+  )
+
   prefs <- rstudio_all_prefs()
 
   finalize_prefs <- function(prefs) {
@@ -491,12 +497,6 @@ prefs_rstudio_read <- function(
 
   all_prefs <- prefs[["preference"]]
 
-  source <- match.arg(
-    source %||% "all",
-    c("all", "project", "user", "system", "computed", "default"),
-    several.ok = TRUE
-  )
-
   if ("all" %in% source) {
     source <- NULL
   }
@@ -517,6 +517,18 @@ prefs_rstudio_read <- function(
 
 
 .prefs_undo <- new.env(parent = emptyenv())
+
+prefs_undo_push <- function(prefs) {
+  base <- sprintf("%.6f", as.numeric(Sys.time()))
+  key <- base
+  suffix <- 0L
+  while (exists(key, envir = .prefs_undo, inherits = FALSE)) {
+    suffix <- suffix + 1L
+    key <- paste0(base, ".", sprintf("%03d", suffix))
+  }
+  assign(key, prefs, envir = .prefs_undo)
+  invisible(key)
+}
 
 cli_process_start <- function(...) {
   cli::cli_process_start(...)
@@ -577,7 +589,7 @@ prefs_preview_diff <- function(prefs, exclude_os_prefs = TRUE) {
 
 #' @export
 print.rsprefs_preview <- function(x, ..., n = 20L) {
-  checkmate::assert_int(n, null.ok = TRUE)
+  checkmate::assert_int(n, lower = 0, null.ok = TRUE)
   total <- nrow(x)
   if (!is.null(n) && total > n) {
     x <- x[seq_len(n), ]
@@ -626,7 +638,7 @@ prefs_rstudio_write <- function(prefs, verbose = FALSE, with_undo = TRUE) {
     list()
   }
   if (with_undo) {
-    assign(as.character(as.numeric(Sys.time())), old, envir = .prefs_undo)
+    prefs_undo_push(old)
   }
 
   status <- character(length(prefs))

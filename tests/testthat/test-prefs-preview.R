@@ -96,6 +96,7 @@ test_that("preview printing is compact and reports old and new values", {
   expect_true(any(grepl("Dracula", output, fixed = TRUE)))
   expect_false(any(grepl(strrep("x", 100), output, fixed = TRUE)))
   expect_false(any(grepl(strrep("y", 100), output, fixed = TRUE)))
+  expect_error(print(preview, n = -1L), ">= 0")
 
   output <- capture.output(print(preview, n = 1L), type = "message")
   expect_false(any(grepl("nested", output, fixed = TRUE)))
