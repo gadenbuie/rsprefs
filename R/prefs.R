@@ -292,14 +292,84 @@ prefs_user_write <- function(
   path <- fs::path_norm(fs::path_expand(path))
   fs::dir_create(fs::path_dir(path), recurse = TRUE)
 
+  prefs_user_write_json(prefs, path)
+}
+
+prefs_user_write_json <- function(prefs, path) {
+  dir <- fs::path_dir(path)
+  temporary <- fs::file_temp(pattern = "rsprefs-", tmp_dir = dir, ext = "json")
+  recovery <- NULL
+  keep_recovery <- FALSE
+
+  on.exit(
+    {
+      if (fs::file_exists(temporary)) {
+        try(fs::file_delete(temporary), silent = TRUE)
+      }
+      if (
+        !keep_recovery &&
+          !is.null(recovery) &&
+          fs::file_exists(recovery)
+      ) {
+        try(fs::file_delete(recovery), silent = TRUE)
+      }
+    },
+    add = TRUE
+  )
+
   jsonlite::write_json(
     prefs,
-    path,
+    temporary,
     null = "null",
     auto_unbox = TRUE,
     pretty = 2
   )
+
+  if (fs::file_exists(path)) {
+    recovery <- fs::file_temp(
+      pattern = "rsprefs-recovery-",
+      tmp_dir = dir,
+      ext = "json"
+    )
+    prefs_file_move(path, recovery)
+  }
+
+  tryCatch(
+    prefs_file_move(temporary, path),
+    error = function(err) {
+      if (is.null(recovery)) {
+        stop(err)
+      }
+
+      recovery_error <- tryCatch(
+        {
+          prefs_file_move(recovery, path)
+          NULL
+        },
+        error = identity
+      )
+
+      if (!is.null(recovery_error)) {
+        keep_recovery <<- TRUE
+        cli::cli_abort(
+          c(
+            "Could not replace local snapshot {.path {path}}.",
+            "x" = "Could not restore the previous snapshot: {conditionMessage(recovery_error)}",
+            "i" = "The previous snapshot is preserved at {.path {recovery}}."
+          ),
+          parent = err
+        )
+      }
+
+      stop(err)
+    }
+  )
+
   invisible(prefs)
+}
+
+prefs_file_move <- function(...) {
+  fs::file_move(...)
 }
 
 prefs_user_read <- function(path = NULL) {
