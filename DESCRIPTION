@@ -22,8 +22,8 @@ Imports:
     rappdirs,
     rlang,
     rstudioapi
-Config/Needs/data: base64enc, digest, gh, here, jsonlite, pkgload, purrr,
-    usethis
+Config/Needs/data: base64enc, digest, dplyr, gh, here, jsonlite, magrittr,
+    pkgload, purrr, usethis
 Config/Needs/website: gadenbuie/grkgdown
 Encoding: UTF-8
 LazyData: true
