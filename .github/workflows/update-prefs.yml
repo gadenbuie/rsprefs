@@ -26,6 +26,8 @@ jobs:
           needs: data
 
       - name: Run prefs script
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: Rscript data-raw/prefs_rstudio.R
 
       - name: Create Pull Request
