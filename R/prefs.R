@@ -288,17 +288,9 @@ prefs_user_write <- function(
     cli::cli_abort("Cannot write to a URL, please provide a local {.code path}")
   }
 
-  if (is.null(path)) {
-    path <- prefs_user_path_default()
-    cli::cli_process_start(
-      path,
-      msg_done = path,
-      msg_failed = "Could not save RStudio user preferences to {.path {path}}"
-    )
-    fs::dir_create(fs::path_dir(path), recurse = TRUE)
-  }
-
   checkmate::assert_character(path, len = 1, any.missing = FALSE)
+  path <- fs::path_norm(fs::path_expand(path))
+  fs::dir_create(fs::path_dir(path), recurse = TRUE)
 
   jsonlite::write_json(
     prefs,
