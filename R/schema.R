@@ -40,7 +40,23 @@ prefs_schema <- function(version = NULL, quiet = FALSE) {
   cache_dir <- prefs_schema_cache_dir()
   path <- fs::path(cache_dir, version, ext = "rds")
   if (fs::file_exists(path)) {
-    return(augment_prefs_rstudio(readRDS(path)))
+    cached <- tryCatch(
+      readRDS(path),
+      error = function(err) {
+        tryCatch(
+          fs::file_delete(path),
+          error = function(cleanup_err) {
+            cli::cli_warn(
+              "Could not remove invalid schema cache {.path {path}}: {conditionMessage(cleanup_err)}"
+            )
+          }
+        )
+        NULL
+      }
+    )
+    if (!is.null(cached)) {
+      return(augment_prefs_rstudio(cached))
+    }
   }
 
   url <- prefs_schema_url(version)
@@ -72,7 +88,10 @@ prefs_schema <- function(version = NULL, quiet = FALSE) {
   if (success) {
     # if we downloaded a schema, stash it for later
     fs::dir_create(fs::path_dir(path), recurse = TRUE)
-    saveRDS(schema, path)
+    temporary <- tempfile(tmpdir = fs::path_dir(path), fileext = ".rds")
+    on.exit(if (file.exists(temporary)) unlink(temporary), add = TRUE)
+    saveRDS(schema, temporary)
+    fs::file_move(temporary, path)
   }
 
   if (!is.null(schema)) {

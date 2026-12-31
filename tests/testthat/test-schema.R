@@ -60,6 +60,34 @@ test_that("versions older than all bundled schemas fail clearly", {
   )
 })
 
+test_that("an unreadable schema cache is replaced by a fresh download", {
+  cache_dir <- tempfile("rsprefs-corrupt-cache-")
+  dir.create(cache_dir)
+  version <- "1.3.1060"
+  cache_path <- fs::path(cache_dir, version, ext = "rds")
+  writeBin(charToRaw("not an RDS file"), cache_path)
+  downloaded <- list(
+    example = structure(list(name = "example"), class = "rs_pref")
+  )
+  downloads <- 0L
+
+  local_mocked_bindings(
+    prefs_schema_cache_dir = function() cache_dir,
+    prefs_schema_prepare = function(...) {
+      downloads <<- downloads + 1L
+      downloaded
+    },
+    augment_prefs_rstudio = identity
+  )
+
+  expect_identical(prefs_schema(version, quiet = TRUE), downloaded)
+  expect_identical(downloads, 1L)
+  expect_identical(readRDS(cache_path), downloaded)
+
+  expect_identical(prefs_schema(version, quiet = TRUE), downloaded)
+  expect_identical(downloads, 1L)
+})
+
 test_that("daily, build, and pro suffixes normalize consistently", {
   expected <- rstudio_version("2021.09.0+351")
   expect_identical(rstudio_version("2021.09.0-daily+351"), expected)
