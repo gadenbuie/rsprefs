@@ -42,6 +42,12 @@
 #' @param verbose Prints or suppress informative output
 #' @param preview When `TRUE`, previews the preferences that will be or are
 #'   included in the snapshot, but does not save or apply them.
+#'
+#' @return `snapshot_prefs_use()` and `snapshot_prefs_undo()` invisibly return
+#'   a data frame with one row per preference and columns `preference`,
+#'   `status`, `current`, `incoming`, `reason`, and `error`. Status is one of
+#'   `updated`, `unchanged`, `unsupported`, or `failed`; failed outcomes retain
+#'   the original condition in `error`.
 #' @param exclude_os_prefs Excludes operating-system or machine-dependent
 #'   system preferences from the snapshot or the snapshot restore.
 #'
@@ -209,7 +215,7 @@ snapshot_prefs_undo <- function(verbose = TRUE) {
   stack <- sort(stack, decreasing = TRUE)
   last <- .prefs_undo[[stack[[1]]]]
   on.exit(rm(list = stack[[1]], envir = .prefs_undo))
-  prefs_rstudio_write(last, with_undo = FALSE)
+  prefs_rstudio_write(last, verbose = verbose, with_undo = FALSE)
 }
 
 #' Reset Preferences to the RStudio Default
@@ -494,58 +500,161 @@ prefs_rstudio_read <- function(
 
 .prefs_undo <- new.env(parent = emptyenv())
 
+cli_process_start <- function(...) {
+  cli::cli_process_start(...)
+}
+
+cli_process_done <- function(...) {
+  cli::cli_process_done(...)
+}
+
+cli_process_failed <- function(...) {
+  cli::cli_process_failed(...)
+}
+
 prefs_rstudio_write <- function(prefs, verbose = FALSE, with_undo = TRUE) {
   requires_rstudioapi(has_fun = "writeRStudioPreference")
 
-  old <- prefs_rstudio_read(include = names(prefs))
+  if (!length(prefs)) {
+    results <- pref_results()
+    cli::cli_alert_info("No preferences to update.")
+    return(invisible(results))
+  }
+
+  schema <- prefs_schema(quiet = TRUE)
+  supported <- intersect(names(prefs), names(schema))
+  old <- if (length(supported)) {
+    prefs_rstudio_read(include = supported)
+  } else {
+    list()
+  }
   if (with_undo) {
     assign(as.character(as.numeric(Sys.time())), old, envir = .prefs_undo)
   }
-  schema <- prefs_schema(quiet = TRUE)
 
-  updated <- 0
-  for (name in names(prefs)) {
+  status <- character(length(prefs))
+  reason <- character(length(prefs))
+  current <- vector("list", length(prefs))
+  incoming <- vector("list", length(prefs))
+  errors <- vector("list", length(prefs))
+
+  for (i in seq_along(prefs)) {
+    name <- names(prefs)[[i]]
+    current[i] <- old[name]
+    incoming[i] <- prefs[i]
+
     if (!name %in% names(schema)) {
-      cli::cli_alert_warning(
-        "{.strong {name}} is not a preference in the current version of RStudio"
-      )
+      status[[i]] <- "unsupported"
+      reason[[i]] <- "Not supported by this RStudio version"
+      next
     }
+
+    if (pref_values_equal(current[[i]], incoming[[i]])) {
+      status[[i]] <- "unchanged"
+      if (verbose) {
+        cli::cli_alert_info("{.strong {name}} is unchanged")
+      }
+      next
+    }
+
     if (verbose) {
-      id <- cli::cli_process_start("{name}")
+      id <- cli_process_start("{name}")
     }
-    tryCatch(
+    err <- tryCatch(
       {
         rs_write_rstudio_preference(
           name,
-          prefs[[name]],
+          incoming[[i]],
           type = schema[[name]]$type
         )
-        updated <- updated + 1
+        NULL
       },
-      error = function(err) {
-        if (verbose) {
-          cli::cli_process_failed(
-            id,
-            "{.strong {name}} could not update preference"
-          )
-        }
-        cli::cli_alert_danger(
-          "Could not update {.strong {name}}: {err$message}"
+      error = identity
+    )
+
+    if (is.null(err)) {
+      status[[i]] <- "updated"
+      if (verbose) {
+        cli_process_done(id, "+ {name}", done_class = "")
+      }
+    } else {
+      status[[i]] <- "failed"
+      reason[[i]] <- conditionMessage(err)
+      errors[i] <- list(err)
+      if (verbose) {
+        cli_process_failed(
+          id,
+          "{.strong {name}} could not update preference"
         )
       }
-    )
-    if (verbose) cli::cli_process_done(id, "+ {name}", done_class = "")
+      cli::cli_alert_danger(
+        "Could not update {.strong {name}}: {conditionMessage(err)}"
+      )
+    }
   }
 
-  if (length(prefs) == updated) {
-    cli::cli_alert_success("Updated {.strong {updated}} preference{?s}")
-  } else {
-    cli::cli_alert_info(
-      "Updated {.strong {updated}} of {length(prefs)} preference{?s}"
+  results <- pref_results(
+    preference = names(prefs),
+    status = status,
+    current = current,
+    incoming = incoming,
+    reason = reason,
+    error = errors
+  )
+  prefs_report_outcomes(results)
+  invisible(results)
+}
+
+pref_values_equal <- function(current, incoming) {
+  normalize <- function(x) {
+    json <- jsonlite::toJSON(x, null = "null", auto_unbox = TRUE)
+    jsonlite::fromJSON(json, simplifyVector = FALSE)
+  }
+  identical(normalize(current), normalize(incoming))
+}
+
+pref_results <- function(
+  preference = character(),
+  status = character(),
+  current = list(),
+  incoming = list(),
+  reason = character(),
+  error = list(),
+  class = "rsprefs_results"
+) {
+  results <- data.frame(
+    preference = preference,
+    status = status,
+    reason = reason,
+    stringsAsFactors = FALSE
+  )
+  results$current <- current
+  results$incoming <- incoming
+  results$error <- error
+  class(results) <- c(class, "data.frame")
+  results
+}
+
+prefs_report_outcomes <- function(results) {
+  counts <- vapply(
+    c("updated", "unchanged", "unsupported", "failed"),
+    function(status) sum(results$status == status),
+    integer(1)
+  )
+  cli::cli_alert_info(
+    "Preferences: {counts[['updated']]} updated, {counts[['unchanged']]} unchanged, {counts[['unsupported']]} unsupported, {counts[['failed']]} failed."
+  )
+
+  unsupported <- results$preference[results$status == "unsupported"]
+  if (length(unsupported)) {
+    cli::cli_alert_warning(
+      "Unsupported preference{?s}: {.strong {unsupported}}"
     )
   }
-
-  invisible(old)
+  failed <- results$preference[results$status == "failed"]
+  if (length(failed)) {
+    cli::cli_alert_danger("Failed preference{?s}: {.strong {failed}}")
+  }
 }
 
 rs_write_rstudio_preference <- function(
