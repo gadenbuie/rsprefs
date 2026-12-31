@@ -1,4 +1,3 @@
-
 #' Snapshot RStudio Preferences
 #'
 #' @description
@@ -67,14 +66,25 @@ snapshot_prefs_save <- function(
   requires_rstudioapi(has_fun = "readRStudioPreference")
 
   if (isTRUE(preview) || is.null(name)) {
-    prefs <- prefs_rstudio_read(source = source, include = include, exclude = exclude)
+    prefs <- prefs_rstudio_read(
+      source = source,
+      include = include,
+      exclude = exclude
+    )
     return(as_rs_pref_list(prefs, name = if (!missing(name)) name))
   }
 
-  checkmate::assert_character(name, len = 1, any.missing = FALSE, null.ok = TRUE)
+  checkmate::assert_character(
+    name,
+    len = 1,
+    any.missing = FALSE,
+    null.ok = TRUE
+  )
 
   if (is_url(path)) {
-    cli::cli_abort("Cannot snapshot to a URL, please provide a local {.code path} or a {.emph gist id}")
+    cli::cli_abort(
+      "Cannot snapshot to a URL, please provide a local {.code path} or a {.emph gist id}"
+    )
   }
 
   path <- path %||% prefs_gist_default() %||% prefs_user_path_default()
@@ -83,12 +93,14 @@ snapshot_prefs_save <- function(
   snaps_all <-
     if (is_gist(path) || fs::file_exists(path)) {
       prefs_user_read(path)
-    }  else {
+    } else {
       list()
     }
 
   if (name %in% names(snaps_all) && !isTRUE(overwrite)) {
-    cli::cli_abort("Snapshot {.field {name}} exists and {.code overwrite} is not {.code TRUE}")
+    cli::cli_abort(
+      "Snapshot {.field {name}} exists and {.code overwrite} is not {.code TRUE}"
+    )
   }
 
   prefs_snap <- prefs_rstudio_read(
@@ -97,10 +109,14 @@ snapshot_prefs_save <- function(
     exclude = exclude,
     exclude_os_prefs = exclude_os_prefs
   )
-  prefs_snap[["$rstudio_version"]] <- as.character(rstudioapi::versionInfo()$version)
+  prefs_snap[["$rstudio_version"]] <- as.character(
+    rstudioapi::versionInfo()$version
+  )
 
   if (is_gist(path)) {
-    cli::cli_process_start("Writing snapshot {.field {name}} to gist {.url {path}}")
+    cli::cli_process_start(
+      "Writing snapshot {.field {name}} to gist {.url {path}}"
+    )
   } else {
     cli::cli_process_start("Writing snapshot {.field {name}} to {.path {path}}")
   }
@@ -284,7 +300,13 @@ prefs_user_write <- function(
 
   checkmate::assert_character(path, len = 1, any.missing = FALSE)
 
-  jsonlite::write_json(prefs, path, null = "null", auto_unbox = TRUE, pretty = 2)
+  jsonlite::write_json(
+    prefs,
+    path,
+    null = "null",
+    auto_unbox = TRUE,
+    pretty = 2
+  )
   invisible(prefs)
 }
 
@@ -306,16 +328,23 @@ prefs_user_read <- function(path = NULL) {
 
 rstudio_all_prefs <- function() {
   requires_rstudioapi()
-  tryCatch({
-    rs_allPrefs <- get(".rs.allPrefs", pos = "tools:rstudio")
-    x <- rs_allPrefs()
-    class(x) <- c("tbl_df", "tbl", "data.frame")
-    names(x) <- tolower(names(x))
-    x$value <- purrr::map(x$value, jsonlite::fromJSON, simplifyDataFrame = FALSE)
-    x
-  }, error = function(err) {
-    cli::cli_abort("Could not list RStudio preferences", parent = err)
-  })
+  tryCatch(
+    {
+      rs_allPrefs <- get(".rs.allPrefs", pos = "tools:rstudio")
+      x <- rs_allPrefs()
+      class(x) <- c("tbl_df", "tbl", "data.frame")
+      names(x) <- tolower(names(x))
+      x$value <- purrr::map(
+        x$value,
+        jsonlite::fromJSON,
+        simplifyDataFrame = FALSE
+      )
+      x
+    },
+    error = function(err) {
+      cli::cli_abort("Could not list RStudio preferences", parent = err)
+    }
+  )
 }
 
 prefs_rstudio_read <- function(
@@ -325,8 +354,18 @@ prefs_rstudio_read <- function(
   exclude_os_prefs = TRUE
 ) {
   requires_rstudioapi(has_fun = "readRStudioPreference")
-  checkmate::assert_character(include, min.len = 1, any.missing = FALSE, null.ok = TRUE)
-  checkmate::assert_character(exclude, min.len = 1, any.missing = FALSE, null.ok = TRUE)
+  checkmate::assert_character(
+    include,
+    min.len = 1,
+    any.missing = FALSE,
+    null.ok = TRUE
+  )
+  checkmate::assert_character(
+    exclude,
+    min.len = 1,
+    any.missing = FALSE,
+    null.ok = TRUE
+  )
 
   prefs <- rstudio_all_prefs()
 
@@ -380,16 +419,33 @@ prefs_rstudio_write <- function(prefs, verbose = FALSE, with_undo = TRUE) {
   updated <- 0
   for (name in names(prefs)) {
     if (!name %in% names(schema)) {
-      cli::cli_alert_warning("{.strong {name}} is not a preference in the current version of RStudio")
+      cli::cli_alert_warning(
+        "{.strong {name}} is not a preference in the current version of RStudio"
+      )
     }
-    if (verbose) id <- cli::cli_process_start("{name}")
-    tryCatch({
-      rs_write_rstudio_preference(name, prefs[[name]], type = schema[[name]]$type)
-      updated <- updated + 1
-    }, error = function(err) {
-      if (verbose) cli::cli_process_failed(id, "{.strong {name}} could not update preference")
-      cli::cli_alert_danger("Could not update {.strong {name}}: {err$message}")
+    if (verbose) {
+      id <- cli::cli_process_start("{name}")
     }
+    tryCatch(
+      {
+        rs_write_rstudio_preference(
+          name,
+          prefs[[name]],
+          type = schema[[name]]$type
+        )
+        updated <- updated + 1
+      },
+      error = function(err) {
+        if (verbose) {
+          cli::cli_process_failed(
+            id,
+            "{.strong {name}} could not update preference"
+          )
+        }
+        cli::cli_alert_danger(
+          "Could not update {.strong {name}}: {err$message}"
+        )
+      }
     )
     if (verbose) cli::cli_process_done(id, "+ {name}", done_class = "")
   }
@@ -397,13 +453,20 @@ prefs_rstudio_write <- function(prefs, verbose = FALSE, with_undo = TRUE) {
   if (length(prefs) == updated) {
     cli::cli_alert_success("Updated {.strong {updated}} preference{?s}")
   } else {
-    cli::cli_alert_info("Updated {.strong {updated}} of {length(prefs)} preference{?s}")
+    cli::cli_alert_info(
+      "Updated {.strong {updated}} of {length(prefs)} preference{?s}"
+    )
   }
 
   invisible(old)
 }
 
-rs_write_rstudio_preference <- function(name, value, type = NULL, try_again = 2L) {
+rs_write_rstudio_preference <- function(
+  name,
+  value,
+  type = NULL,
+  try_again = 2L
+) {
   cast <- switch(
     type %||% prefs_schema(quiet = TRUE)[[name]][["type"]],
     integer = as.integer,
@@ -425,7 +488,12 @@ rs_write_rstudio_preference <- function(name, value, type = NULL, try_again = 2L
         rlang::abort(err$message)
       }
       expected <- sub("^.+expected <(.+?)>.+$", "\\1", tolower(err$message))
-      rs_write_rstudio_preference(name, value, type = expected, try_again = try_again - 1L)
+      rs_write_rstudio_preference(
+        name,
+        value,
+        type = expected,
+        try_again = try_again - 1L
+      )
     }
   )
 }
@@ -464,17 +532,21 @@ as_rs_pref <- function(x) {
 print.rs_pref <- function(x, ...) {
   parent <- if (!is.null(x$parent)) {
     paste0(paste(x$parent, collapse = "$"), "$")
-  } else ""
+  } else {
+    ""
+  }
 
   cli::cli_text("<rspref: {parent}{.strong {x$name}}>")
   cli::cli_text("{.emph {x$description}}")
-  cli::cli_div(theme = list(
-    span.dt = list(color = "yellow"),
-    ".default span.dt" = list(color = "blue"),
-    ".current span.dt" = list(color = "cyan"),
-    ".type" = list(color = "silver"),
-    ".type span.dd" = list("font-style" = "italic")
-  ))
+  cli::cli_div(
+    theme = list(
+      span.dt = list(color = "yellow"),
+      ".default span.dt" = list(color = "blue"),
+      ".current span.dt" = list(color = "cyan"),
+      ".type" = list(color = "silver"),
+      ".type span.dd" = list("font-style" = "italic")
+    )
+  )
   cli::cli_dl()
   if ("type" %in% names(x)) {
     cli::cli_li(c(Type = x$type), class = "type")
@@ -526,13 +598,20 @@ print.rs_pref_list <- function(x, ..., n = NULL) {
     }
   }
   if (!is.null(snap_name)) {
-    cli::cli_div(class = "hdr", theme = list(.hdr = list("font-style" = "italic")))
+    cli::cli_div(
+      class = "hdr",
+      theme = list(.hdr = list("font-style" = "italic"))
+    )
     cli::cli_text('<snapshot {.field "{snap_name}"}>')
     cli::cli_end()
   }
   purrr::iwalk(x, function(pref, name) {
     if (inherits(pref, "rs_pref")) {
-      pref_json <- jsonlite::toJSON(pref$default, auto_unbox = TRUE, force = TRUE)
+      pref_json <- jsonlite::toJSON(
+        pref$default,
+        auto_unbox = TRUE,
+        force = TRUE
+      )
     } else {
       pref_json <- jsonlite::toJSON(pref, auto_unbox = TRUE, force = TRUE)
       if (is.logical(pref)) {
@@ -551,7 +630,7 @@ print.rs_pref_list <- function(x, ..., n = NULL) {
     }
     pref_json <- cli::ansi_strtrim(
       pref_json,
-      width= cli::console_width() - nchar(name) - 4
+      width = cli::console_width() - nchar(name) - 4
     )
     name <- cli::col_blue(name)
     cli::cli_text("{name}: {pref_json}")

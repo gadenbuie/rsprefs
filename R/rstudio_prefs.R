@@ -1,4 +1,3 @@
-
 factory_pref_set <- function(x) {
   force(x)
   function(value) {
@@ -6,7 +5,10 @@ factory_pref_set <- function(x) {
       value <- rlang::arg_match(
         value,
         values = unlist(x$enum),
-        error_call = rlang::call2(rlang::sym(sprintf("prefs_rstudio$%s$set", x$name)))
+        error_call = rlang::call2(rlang::sym(sprintf(
+          "prefs_rstudio$%s$set",
+          x$name
+        )))
       )
     }
     rs_write_rstudio_preference(name = x$name, value = value, type = x$type)
@@ -31,7 +33,11 @@ factory_pref_toggle <- function(x) {
 
     current <- prefs_rstudio_read(include = x$name)[[x$name]]
     rs_write_rstudio_preference(name = x$name, value = !current, type = x$type)
-    action <- if (current) cli::col_red("\u2A2F Disabled") else cli::col_green("\u2713 Enabled")
+    action <- if (current) {
+      cli::col_red("\u2A2F Disabled")
+    } else {
+      cli::col_green("\u2713 Enabled")
+    }
     cli::cli_text("{action} {x$name}")
     invisible(!current)
   }

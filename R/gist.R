@@ -74,11 +74,15 @@ gist_prefs_read <- function(gist = NULL) {
   x <- gist_get(gist)
 
   if (!gist$file %in% names(x[["files"]])) {
-    cli::cli_abort("{.file {gist$file}} is not a file in gist {.field {gist$id}}")
+    cli::cli_abort(
+      "{.file {gist$file}} is not a file in gist {.field {gist$id}}"
+    )
   }
 
   if (!identical(x[["files"]][[gist$file]][["type"]], "application/json")) {
-    cli::cli_abort("{.file {gist$file}} is not a JSON file in gist {.field {gist$id}}")
+    cli::cli_abort(
+      "{.file {gist$file}} is not a JSON file in gist {.field {gist$id}}"
+    )
   }
 
   contents <- x[["files"]][[gist$file]][["content"]]
@@ -99,7 +103,12 @@ gist_prefs_write <- function(prefs, gist = NULL) {
 
   files <- list()
   files[[gist[["file"]]]] <- list(
-    content = jsonlite::toJSON(prefs, null = "null", auto_unbox = TRUE, pretty = 2)
+    content = jsonlite::toJSON(
+      prefs,
+      null = "null",
+      auto_unbox = TRUE,
+      pretty = 2
+    )
   )
 
   res <- gh::gh(
@@ -107,16 +116,28 @@ gist_prefs_write <- function(prefs, gist = NULL) {
     gist_id = gist$id,
     .params = list(files = files)
   )
-  cli::cli_alert_success("Updated {.file {gist$file}} in gist {.field {gist$id}}")
+  cli::cli_alert_success(
+    "Updated {.file {gist$file}} in gist {.field {gist$id}}"
+  )
   invisible(res)
 }
 
-gist_prefs_create <- function(prefs, file = "user-prefs.json", public = FALSE, browse = TRUE) {
+gist_prefs_create <- function(
+  prefs,
+  file = "user-prefs.json",
+  public = FALSE,
+  browse = TRUE
+) {
   gh_has_gist_scope()
 
   files <- list()
   files[[file]] <- list(
-    content = jsonlite::toJSON(prefs, null = "null", auto_unbox = TRUE, pretty = 2)
+    content = jsonlite::toJSON(
+      prefs,
+      null = "null",
+      auto_unbox = TRUE,
+      pretty = 2
+    )
   )
 
   cli::cli_process_start("Creating gist with {.path {file}}")
@@ -131,7 +152,9 @@ gist_prefs_create <- function(prefs, file = "user-prefs.json", public = FALSE, b
   )
 
   cli::cli_alert_success("Created gist with id {.field {res$id}}")
-  cli::cli_alert_info("Use this gist automatically by adding the following to your {.path ~/.Rprofile}.")
+  cli::cli_alert_info(
+    "Use this gist automatically by adding the following to your {.path ~/.Rprofile}."
+  )
   cli::cli_text("Call {.code usethis::edit_r_profile()}")
   cli::cli_text("")
   cli::cli_text('\t\toptions(rsprefs.gist_id = "{res$id}")')
@@ -149,11 +172,14 @@ gh_has_gist_scope <- function() {
 
   scopes <- strsplit(gh::gh_whoami()$scopes, ",\\s*")[[1]]
   if (!"gist" %in% scopes) {
-    cli::cli_abort(c(
-      "Your GitHub token ({.field {user$token}}) doesn't include the {.strong gist} ",
-      "scope. You can add {.strong gists} to the scope of your token from ",
-      "the settings page at {.url https://github.com/settings/tokens}."
-    ), wrap = TRUE)
+    cli::cli_abort(
+      c(
+        "Your GitHub token ({.field {user$token}}) doesn't include the {.strong gist} ",
+        "scope. You can add {.strong gists} to the scope of your token from ",
+        "the settings page at {.url https://github.com/settings/tokens}."
+      ),
+      wrap = TRUE
+    )
   }
 
   invisible(TRUE)

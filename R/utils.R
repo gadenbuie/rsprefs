@@ -5,7 +5,9 @@ is_null <- function(x) {
 }
 
 is_url <- function(x) {
-  if (is.null(x)) return(FALSE)
+  if (is.null(x)) {
+    return(FALSE)
+  }
   grepl("^https?://.+", x)
 }
 

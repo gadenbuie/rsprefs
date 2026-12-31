@@ -7,11 +7,13 @@ tags_gh <- gh::gh(
 
 tags <-
   tags_gh %>%
-  map_dfr(~ list(
-    tag = .x$ref,
-    sha = .x$object$sha %||% NA_character_,
-    tag_url = .x$url
-  ))
+  map_dfr(
+    ~ list(
+      tag = .x$ref,
+      sha = .x$object$sha %||% NA_character_,
+      tag_url = .x$url
+    )
+  )
 
 # tags are released versions of RStudio IDE
 # the prefs schema json was added in 1.3
