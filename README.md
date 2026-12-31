@@ -165,6 +165,37 @@ snapshot_prefs_use(
 #> panes: {"quadrants":["Source","TabSet1","Console","TabSet2"],"tabSet1":["History","Connections","Packages","Presentatio…
 ```
 
+### Synchronize shared and machine-specific preferences
+
+Use separate named snapshots for preferences shared across computers and
+those specific to one operating system or machine. Save the shared set with
+the default OS exclusions, then explicitly select machine-specific
+preferences. Because `include` takes precedence over OS exclusions, these
+names are retained in the machine snapshot.
+
+``` r
+# One JSON file can hold the whole collection of named snapshots.
+path <- "user-prefs.json"
+snapshot_prefs_save("core", path = path)
+
+machine_prefs <- c(
+  "initial_working_directory",
+  "git_exe_path",
+  "rmd_preferred_template_path"
+)
+snapshot_prefs_save("work-mac", path = path, include = machine_prefs)
+
+# Apply the core everywhere, then only this machine's snapshot.
+snapshot_prefs_use("core", path = path)
+snapshot_prefs_use("work-mac", path = path, exclude_os_prefs = FALSE)
+```
+
+The same collection can live in a private gist: create it with
+`path = "new private gist"` and then use its gist ID as `path` (or set
+`options(rsprefs.gist_id = "...")` and omit `path`). Applying each named
+snapshot is deliberate; rsprefs does not detect your OS or choose a machine
+snapshot automatically.
+
 ### Reset RStudio’s Defaults
 
 Occasionally, you might want to reset all of your preferences to
