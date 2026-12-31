@@ -1,0 +1,68 @@
+local_schema_fallback <- function(env = parent.frame()) {
+  local_mocked_bindings(
+    prefs_schema_cache_dir = function() tempfile("rsprefs-schema-cache-"),
+    prefs_schema_prepare = function(...) stop("offline schema test"),
+    augment_prefs_rstudio = identity,
+    .env = env
+  )
+}
+
+test_that("exact bundled schema versions return directly", {
+  local_mocked_bindings(
+    prefs_schema_prepare = function(...) stop("download should not happen")
+  )
+
+  expect_identical(
+    prefs_schema("1.3.959"),
+    rsprefs::prefs_rstudio_v[["1.3.959"]]
+  )
+})
+
+test_that("closest release uses the requested version and semantic order", {
+  local_schema_fallback()
+
+  expect_identical(
+    names(rstudio_closest_release("1.3.1060")),
+    "1.3.1056"
+  )
+  expect_identical(
+    prefs_schema("1.3.1060", quiet = TRUE),
+    rsprefs::prefs_rstudio_v[["1.3.1056"]]
+  )
+})
+
+test_that("normalized exact versions use the bundled schema", {
+  local_schema_fallback()
+
+  expect_identical(
+    prefs_schema("1.3.959.0", quiet = TRUE),
+    rsprefs::prefs_rstudio_v[["1.3.959"]]
+  )
+})
+
+test_that("running RStudio is used only when version is absent", {
+  local_schema_fallback()
+  local_mocked_bindings(
+    rstudio_version_info = function() list(version = "1.3.1060")
+  )
+
+  expect_identical(
+    prefs_schema(quiet = TRUE),
+    rsprefs::prefs_rstudio_v[["1.3.1056"]]
+  )
+})
+
+test_that("versions older than all bundled schemas fail clearly", {
+  expect_error(
+    prefs_schema("1.2.500", quiet = TRUE),
+    "1.3.959 or later",
+    fixed = TRUE
+  )
+})
+
+test_that("daily, build, and pro suffixes normalize consistently", {
+  expected <- rstudio_version("2021.09.0+351")
+  expect_identical(rstudio_version("2021.09.0-daily+351"), expected)
+  expect_identical(rstudio_version("2021.09.0.351.pro1"), expected)
+  expect_identical(rstudio_version("2021_09_0_351"), expected)
+})

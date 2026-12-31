@@ -21,7 +21,7 @@ prefs_schema <- function(version = NULL, quiet = FALSE) {
     return(rsprefs::prefs_rstudio_v[[version]])
   }
 
-  v_rstudio <- rstudio_version()
+  v_rstudio <- rstudio_version(version)
   version <- version %||% as.character(v_rstudio)
   v_closest_release <- rstudio_closest_release(v_rstudio)
 
@@ -32,12 +32,12 @@ prefs_schema <- function(version = NULL, quiet = FALSE) {
     ))
   }
 
-  if (identical(version, v_closest_release[[1]])) {
+  if (identical(v_rstudio, v_closest_release[[1]])) {
     prefs_closest <- rsprefs::prefs_rstudio_v[[names(v_closest_release)[[1]]]]
     return(augment_prefs_rstudio(prefs_closest))
   }
 
-  cache_dir <- rappdirs::user_data_dir("rsprefs")
+  cache_dir <- prefs_schema_cache_dir()
   path <- fs::path(cache_dir, version, ext = "rds")
   if (fs::file_exists(path)) {
     return(augment_prefs_rstudio(readRDS(path)))
@@ -95,12 +95,16 @@ prefs_schema_url <- function(tag) {
   )
 }
 
+prefs_schema_cache_dir <- function() {
+  rappdirs::user_data_dir("rsprefs")
+}
+
 rstudio_version <- function(x = NULL) {
   x <-
     if (!is.null(x)) {
       list(long_version = as.character(x))
     } else {
-      rstudioapi::versionInfo()
+      rstudio_version_info()
     }
 
   ver <- x$long_version %||% x$version
@@ -117,9 +121,21 @@ rstudio_version <- function(x = NULL) {
 rstudio_closest_release <- function(version = NULL) {
   version <- rstudio_version(version)
   releases <- purrr::set_names(names(rsprefs::prefs_rstudio_v))
-  releases <- purrr::map(releases, rstudio_version)
-  releases <- purrr::keep(releases, `<=`, version)
-  releases[length(releases)]
+  releases <- package_version(purrr::map_chr(
+    releases,
+    ~ as.character(
+      rstudio_version(.x)
+    )
+  ))
+  names(releases) <- names(rsprefs::prefs_rstudio_v)
+
+  eligible <- which(releases <= version)
+  if (!length(eligible)) {
+    return(releases[FALSE])
+  }
+
+  ordered <- order(releases[eligible])
+  releases[eligible[[ordered[[length(ordered)]]]]]
 }
 
 prefs_schema_prepare <- function(url, quiet = TRUE) {
