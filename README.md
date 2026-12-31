@@ -25,11 +25,14 @@ library(rsprefs)
 
 ## Quick Start
 
-1.  Snapshot your RStudio preferences to a new GitHub gist. Set
-    `path = "new private gist"` to keep your preferences private.
+1.  Snapshot your RStudio preferences to a new private GitHub gist.
+    Preview the values explicitly first if desired; previews never create a
+    gist. OS exclusions improve portability but do not remove secrets or
+    guarantee privacy.
 
     ``` r
-    snapshot_prefs_save(name = "sync", path = "new gist")
+    snapshot_prefs_save(name = "sync", path = "new private gist", preview = TRUE)
+    snapshot_prefs_save(name = "sync", path = "new private gist")
     ```
 
         ✓ Created gist with id 96e8c7f0a624bfed8018987185feb30b

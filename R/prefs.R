@@ -15,8 +15,9 @@
 #'     would be included in the snapshot.
 #'   - In `snapshot_prefs_use()`, set to `NULL` to list available snapshots.
 #' @param path A GitHub gist ID or local path where the snapshot should be
-#'   saved. To create a new public gist, set `path = "new gist"`. For a new
-#'   private gist, use `path = "new private gist"`.
+#'   saved. For a new private gist (recommended), use
+#'   `path = "new private gist"`. To create a public gist, set
+#'   `path = "new gist"` or `"new public gist"`.
 #' @param include Exact names of RStudio preferences to include. Explicit
 #'   inclusion takes precedence over `source`, `exclude`, and
 #'   `exclude_os_prefs`. Included names are kept regardless of their source,
@@ -52,7 +53,9 @@
 #'   preferences, using statuses `changed`, `unchanged`, `unsupported`, and
 #'   `excluded`.
 #' @param exclude_os_prefs Excludes operating-system or machine-dependent
-#'   system preferences from the snapshot or the snapshot restore.
+#'   system preferences from the snapshot or the snapshot restore. This improves
+#'   portability but is not a privacy filter and does not guarantee removal of
+#'   secrets, local paths, or other machine details.
 #'
 #' @examples
 #' if (interactive()) {
@@ -289,6 +292,12 @@ prefs_user_write <- function(
   }
 
   if (identical(path, "new gist") || identical(path, "new public gist")) {
+    cli::cli_warn(
+      c(
+        "Creating a {.strong public} gist will make these preferences visible to anyone.",
+        "i" = "Use {.code path = \"new private gist\"} for private synchronization."
+      )
+    )
     gist_prefs_create(prefs, public = TRUE)
     return(invisible(prefs))
   }

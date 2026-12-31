@@ -40,8 +40,9 @@ would be included in the snapshot.
 }}
 
 \item{path}{A GitHub gist ID or local path where the snapshot should be
-saved. To create a new public gist, set \code{path = "new gist"}. For a new
-private gist, use \code{path = "new private gist"}.}
+saved. For a new private gist (recommended), use
+\code{path = "new private gist"}. To create a public gist, set
+\code{path = "new gist"} or \code{"new public gist"}.}
 
 \item{include}{Exact names of RStudio preferences to include. Explicit
 inclusion takes precedence over \code{source}, \code{exclude}, and
@@ -69,7 +70,9 @@ all projects. You can include any number of sources, or \code{"all"} to include
 all preferences regardless of source.}
 
 \item{exclude_os_prefs}{Excludes operating-system or machine-dependent
-system preferences from the snapshot or the snapshot restore.}
+system preferences from the snapshot or the snapshot restore. This improves
+portability but is not a privacy filter and does not guarantee removal of
+secrets, local paths, or other machine details.}
 
 \item{overwrite}{If the snapshot exists, should it be overwritten?}
 

@@ -76,6 +76,23 @@ test_that("save preview and save honor include precedence", {
   expect_identical(names(saved$included), c("font_size", "$rstudio_version"))
 })
 
+test_that("public gist previews expose values only by explicit request", {
+  local_fake_rstudio_prefs()
+  local_mocked_bindings(
+    gist_prefs_create = function(...) stop("preview must not create a gist")
+  )
+
+  preview <- snapshot_prefs_save(
+    "preview",
+    path = "new gist",
+    include = "editor_theme",
+    preview = TRUE
+  )
+  expect_length(preview, 1)
+  expect_named(preview, "editor_theme")
+  expect_identical(preview[["editor_theme"]], "Merbivore")
+})
+
 test_that("use call path restores included snapshot values", {
   local_fake_rstudio_prefs()
   written <- NULL

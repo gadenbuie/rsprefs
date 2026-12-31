@@ -89,6 +89,24 @@ test_that("raw download failures preserve the original error", {
   )
 })
 
+test_that("public gist creation warns while private creation stays quiet", {
+  public <- NULL
+  local_mocked_bindings(
+    gist_prefs_create = function(prefs, public, ...) {
+      public <<- public
+      invisible(list())
+    }
+  )
+
+  expect_warning(
+    prefs_user_write(list(), path = "new gist"),
+    "public.*visible to anyone"
+  )
+  expect_true(public)
+  expect_no_warning(prefs_user_write(list(), path = "new private gist"))
+  expect_false(public)
+})
+
 test_that("gist token and scope come from one whoami result", {
   calls <- 0L
   local_mocked_bindings(
