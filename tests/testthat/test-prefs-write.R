@@ -1,3 +1,22 @@
+test_that("invalid and directory destinations fail without being moved", {
+  expect_error(prefs_user_write(list(), path = c("one", "two")), "length")
+  expect_error(prefs_user_write(list(), path = NA_character_), "missing")
+
+  path <- tempfile("rsprefs-directory-")
+  dir.create(path)
+  expect_error(
+    prefs_user_write(list(), path = path),
+    "is a directory",
+    fixed = TRUE
+  )
+  expect_true(dir.exists(path))
+  expect_identical(list.files(path), character())
+  expect_length(
+    list.files(dirname(path), pattern = "rsprefs-recovery"),
+    0
+  )
+})
+
 test_that("first default local snapshot creates its parent directories", {
   path <- file.path(
     tempfile("rsprefs-default-"),

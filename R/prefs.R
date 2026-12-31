@@ -285,6 +285,9 @@ prefs_user_write <- function(
   path = NULL
 ) {
   path <- path %||% prefs_gist_default() %||% prefs_user_path_default()
+  if (!is_gist(path)) {
+    checkmate::assert_character(path, len = 1, any.missing = FALSE)
+  }
 
   gist <- maybe_gist(path)
   if (is_gist(gist)) {
@@ -311,8 +314,10 @@ prefs_user_write <- function(
     cli::cli_abort("Cannot write to a URL, please provide a local {.code path}")
   }
 
-  checkmate::assert_character(path, len = 1, any.missing = FALSE)
   path <- fs::path_norm(fs::path_expand(path))
+  if (fs::dir_exists(path)) {
+    cli::cli_abort("Snapshot destination {.path {path}} is a directory.")
+  }
   fs::dir_create(fs::path_dir(path), recurse = TRUE)
 
   prefs_user_write_json(prefs, path)
