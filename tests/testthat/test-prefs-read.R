@@ -76,6 +76,25 @@ test_that("save preview and save honor include precedence", {
   expect_identical(names(saved$included), c("font_size", "$rstudio_version"))
 })
 
+test_that("save previews apply the same OS exclusions as saves", {
+  local_fake_rstudio_prefs()
+
+  excluded <- snapshot_prefs_save(
+    name = NULL,
+    source = "computed",
+    exclude_os_prefs = TRUE,
+    preview = TRUE
+  )
+  included <- snapshot_prefs_save(
+    name = NULL,
+    source = "computed",
+    exclude_os_prefs = FALSE,
+    preview = TRUE
+  )
+  expect_length(excluded, 0)
+  expect_identical(included[["git_exe_path"]], "/usr/bin/git")
+})
+
 test_that("public gist previews expose values only by explicit request", {
   local_fake_rstudio_prefs()
   local_mocked_bindings(

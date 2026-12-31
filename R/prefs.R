@@ -85,7 +85,8 @@ snapshot_prefs_save <- function(
     prefs <- prefs_rstudio_read(
       source = source,
       include = include,
-      exclude = exclude
+      exclude = exclude,
+      exclude_os_prefs = exclude_os_prefs
     )
     return(as_rs_pref_list(prefs, name = if (!missing(name)) name))
   }
