@@ -40,11 +40,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "chore: update RStudio prefs data"
           title: "Update RStudio prefs data"
-          body: >
-            Weekly refresh of RStudio preference data from
-            `data-raw/prefs_rstudio.R`.
-
-            Please review the changes before merging.
+          body-path: ${{ runner.temp }}/rstudio-prefs-pr.md
           branch: update/rstudio-prefs
           delete-branch: true
 

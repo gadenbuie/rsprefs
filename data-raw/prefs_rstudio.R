@@ -15,9 +15,15 @@ tags <-
     )
   )
 
-# tags are released versions of RStudio IDE
-# the prefs schema json was added in 1.3
-tags <- tags[tags$tag >= "refs/tags/v1.3", ]
+# Tags are released versions of RStudio IDE. The prefs schema JSON was added in 1.3.
+tags$version <- map_chr(tags$tag, function(tag) {
+  tag <- sub("refs/tags/v?", "", tag)
+  tryCatch(as.character(rstudio_version(tag)), error = function(...) NA_character_)
+})
+tags <- tags[
+  !is.na(tags$version) & package_version(tags$version) >= package_version("1.3"),
+]
+tags <- tags[order(package_version(tags$version)), ]
 
 tags_names <- sub("refs/tags/v?", "", tags$tag)
 tags_ref <- c(set_names(tags$tag, tags_names), latest = "main")
@@ -34,14 +40,71 @@ versions <- revisions %>% map_dfr(`[`, "content", .id = "ref")
 versions$digest <- map_chr(versions$content, digest::digest)
 versions <- versions[!duplicated(versions$digest) | versions$ref == "latest", ]
 
+validate_prefs_schema <- function(schema, ref) {
+  valid <-
+    inherits(schema, "rs_pref_list") &&
+    length(schema) > 0 &&
+    !is.null(names(schema)) &&
+    all(nzchar(names(schema))) &&
+    all(map_lgl(schema, ~ inherits(.x, "rs_pref")))
+  if (!valid) {
+    stop("Preference schema for ", ref, " is not a named preference list.")
+  }
+  schema
+}
+
 rstudio_prefs <-
   versions[c("content", "ref")] %>%
   reduce(set_names) %>%
-  map(function(content) {
+  imap(function(content, ref) {
     content <- base64enc::base64decode(content)
     content <- rawToChar(content)
-    prefs_schema_prepare(content)
+    validate_prefs_schema(prefs_schema_prepare(content), ref)
   })
+
+previous_prefs <- readRDS(here::here("inst", "prefs_rstudio.rds"))
+latest_prefs <- rstudio_prefs$latest
+pref_signature <- function(pref) {
+  as.character(jsonlite::toJSON(pref, auto_unbox = TRUE, null = "null", digits = NA))
+}
+added <- setdiff(names(latest_prefs), names(previous_prefs))
+removed <- setdiff(names(previous_prefs), names(latest_prefs))
+common <- intersect(names(previous_prefs), names(latest_prefs))
+changed <- common[
+  !map_lgl(common, ~ identical(
+    pref_signature(previous_prefs[[.x]]),
+    pref_signature(latest_prefs[[.x]])
+  ))
+]
+
+summary_details <- function(title, names, cap = 20L) {
+  if (!length(names)) {
+    return(character())
+  }
+  shown <- head(names, cap)
+  c(
+    "",
+    paste0("### ", title),
+    paste0("- `", shown, "`"),
+    if (length(names) > cap) paste0("- ... and ", length(names) - cap, " more")
+  )
+}
+summary_lines <- c(
+  "Weekly refresh of RStudio preference data from `data-raw/prefs_rstudio.R`.",
+  "",
+  sprintf("- Added preferences: %d", length(added)),
+  sprintf("- Removed preferences: %d", length(removed)),
+  sprintf("- Changed preferences: %d", length(changed)),
+  "",
+  "Please review the changes before merging.",
+  summary_details("Added", added),
+  summary_details("Removed", removed),
+  summary_details("Changed", changed)
+)
+writeLines(
+  summary_lines,
+  file.path(Sys.getenv("RUNNER_TEMP", tempdir()), "rstudio-prefs-pr.md")
+)
 
 # Write a JSON version of prefs for better diffs
 jsonlite::write_json(
