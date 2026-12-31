@@ -40,8 +40,6 @@ gist_url_html <- function(gist) {
 }
 
 gist_get <- function(gist) {
-  gh_has_gist_scope()
-
   gist <- maybe_gist(gist)
   stopifnot(is_gist(gist))
   tryCatch(
@@ -66,31 +64,67 @@ gist_get <- function(gist) {
 }
 
 gist_prefs_read <- function(gist = NULL) {
-  gh_has_gist_scope()
-
   gist <- maybe_gist(gist %||% prefs_gist_default())
   stopifnot(is_gist(gist))
 
   x <- gist_get(gist)
 
-  if (!gist$file %in% names(x[["files"]])) {
+  if (!is.list(x[["files"]]) || !gist$file %in% names(x[["files"]])) {
     cli::cli_abort(
       "{.file {gist$file}} is not a file in gist {.field {gist$id}}"
     )
   }
 
-  if (!identical(x[["files"]][[gist$file]][["type"]], "application/json")) {
+  file <- x[["files"]][[gist$file]]
+  if (!identical(file[["type"]], "application/json")) {
     cli::cli_abort(
       "{.file {gist$file}} is not a JSON file in gist {.field {gist$id}}"
     )
   }
 
-  contents <- x[["files"]][[gist$file]][["content"]]
+  if (isTRUE(file[["truncated"]])) {
+    raw_url <- file[["raw_url"]]
+    if (!is.character(raw_url) || length(raw_url) != 1 || !nzchar(raw_url)) {
+      cli::cli_abort(
+        "Gist file {.file {gist$file}} is truncated but has no raw download URL."
+      )
+    }
+    contents <- tryCatch(
+      gist_read_raw(raw_url),
+      error = function(err) {
+        cli::cli_abort(
+          "Could not download raw gist file {.file {gist$file}} from {.url {raw_url}}.",
+          parent = err
+        )
+      }
+    )
+  } else {
+    contents <- file[["content"]]
+  }
+
+  if (!is.character(contents) || length(contents) != 1 || is.na(contents)) {
+    cli::cli_abort(
+      "Gist file {.file {gist$file}} has malformed or missing content."
+    )
+  }
+
   tmpfile <- fs::file_temp(ext = "json")
-  on.exit(fs::file_delete(tmpfile))
+  on.exit(if (fs::file_exists(tmpfile)) fs::file_delete(tmpfile))
   writeLines(contents, tmpfile)
 
-  jsonlite::read_json(tmpfile)
+  tryCatch(
+    jsonlite::read_json(tmpfile),
+    error = function(err) {
+      cli::cli_abort(
+        "Gist file {.file {gist$file}} does not contain valid JSON.",
+        parent = err
+      )
+    }
+  )
+}
+
+gist_read_raw <- function(url) {
+  paste(readLines(url, warn = FALSE), collapse = "\n")
 }
 
 gist_prefs_write <- function(prefs, gist = NULL) {
@@ -167,10 +201,14 @@ gist_prefs_create <- function(
   invisible(res)
 }
 
-gh_has_gist_scope <- function() {
-  user <- gh::gh_whoami()
+gh_whoami <- function() {
+  gh::gh_whoami()
+}
 
-  scopes <- strsplit(gh::gh_whoami()$scopes, ",\\s*")[[1]]
+gh_has_gist_scope <- function() {
+  user <- gh_whoami()
+
+  scopes <- strsplit(user$scopes, ",\\s*")[[1]]
   if (!"gist" %in% scopes) {
     cli::cli_abort(
       c(
