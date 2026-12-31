@@ -1,0 +1,52 @@
+name: Update RStudio prefs
+
+on:
+  schedule:
+    # Weekly, Mondays at 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-prefs:
+    if: github.repository == 'gadenbuie/rsprefs'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: data
+
+      - name: Run prefs script
+        run: Rscript data-raw/prefs_rstudio.R
+
+      - name: Create Pull Request
+        # v8.1.5
+        uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77
+        id: create-pr
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update RStudio prefs data"
+          title: "Update RStudio prefs data"
+          body: |
+            Weekly refresh of RStudio preference data from
+            `data-raw/prefs_rstudio.R`.
+
+            Please review the changes before merging.
+          branch: update/rstudio-prefs
+          delete-branch: true
+
+      - name: Request review
+        if: steps.create-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.create-pr.outputs.pull-request-number }}
+        run: gh pr edit "$PR_NUMBER" --add-reviewer gadenbuie
