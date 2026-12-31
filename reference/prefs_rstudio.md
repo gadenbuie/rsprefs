@@ -10,7 +10,7 @@ prefs_rstudio
 
 ## Format
 
-A list with 244 items:
+A list with 315 items:
 
 - `run_rprofile_on_resume`:
 
@@ -52,6 +52,11 @@ A list with 244 items:
 - `show_last_dot_value`:
 
   Show the result of the last expression (.Last.value) in the
+  Environment pane.
+
+- `show_hidden_objects`:
+
+  Whether to show objects whose names begin with a dot in the
   Environment pane.
 
 - `line_ending_conversion`:
@@ -113,10 +118,24 @@ A list with 244 items:
 
   The number of spaces to insert when pressing the Tab key.
 
+- `tab_character_width`:
+
+  The number of columns a tab character occupies in R and C/C++ files.
+  When 0, a tab character is as wide as one level of indentation. When
+  this differs from the number of spaces for Tab and spaces are not
+  inserted for Tab, indentation in those files is written as tab
+  characters followed by spaces.
+
 - `auto_detect_indentation`:
 
   Whether to automatically detect indentation settings from file
   contents.
+
+- `show_git_diff_gutter`:
+
+  Whether to mark lines added, changed, or removed since they were last
+  staged or committed in the editor gutter, for files in a Git
+  repository.
 
 - `show_margin`:
 
@@ -129,6 +148,16 @@ A list with 244 items:
 - `margin_column`:
 
   The number of columns of text after which the margin is shown.
+
+- `margin_column_soft_wrap`:
+
+  When set and soft-wrapping is enabled, soft-wrap at the margin column
+  instead of editor width.
+
+- `margin_column_editor_width`:
+
+  When set, the editor width will be clamped to the size of the margin
+  column.
 
 - `show_invisibles`:
 
@@ -151,6 +180,11 @@ A list with 244 items:
 - `editor_keybindings`:
 
   The keybindings to use in the RStudio code editor.
+
+- `vim_load_vimrc`:
+
+  Whether to load Vim key mappings from ~/.rstudio-vimrc, ~/.vimrc, or
+  \$XDG_CONFIG_HOME/vim/vimrc when Vim editor keybindings are enabled.
 
 - `insert_matching`:
 
@@ -210,9 +244,20 @@ A list with 244 items:
   The number of characters in a symbol that can be entered before
   completions are offered.
 
+- `code_completion_include_already_used`:
+
+  When set, RStudio will include all function arguments in the
+  completion list, even if those arguments have already appeared to be
+  used in the current function invocation.
+
 - `show_function_signature_tooltips`:
 
   Whether to show function signature tooltips during autocompletion.
+
+- `show_data_preview`:
+
+  Whether a data preview is shown in the autocompletion help popup for
+  datasets and values.
 
 - `show_diagnostics_r`:
 
@@ -273,6 +318,11 @@ A list with 244 items:
   Whether to generate a warning if a variable is defined without being
   used in the current scope
 
+- `warn_confusable_characters`:
+
+  Whether to warn about characters in R code that look like ASCII but
+  are not, such as the Cyrillic letter 'c' or typographic quotes
+
 - `auto_discover_package_dependencies`:
 
   Whether to automatically discover and offer to install missing R
@@ -302,7 +352,7 @@ A list with 244 items:
 
 - `soft_wrap_r_files`:
 
-  Whether to soft-wrap R source files, wrapping the text for display
+  Whether to soft-wrap source files, wrapping the text for display
   without inserting newline characters.
 
 - `soft_wrap_rmd_files`:
@@ -319,9 +369,18 @@ A list with 244 items:
 
   The style of folding to use.
 
+- `hierarchical_section_folding`:
+
+  Whether section headers create nested folds based on their heading
+  level (e.g. \## folds inside \# sections).
+
 - `save_before_sourcing`:
 
   Whether to automatically save scripts before executing them.
+
+- `console_soft_wrap`:
+
+  When enabled, console output will be wrapped at the console width.
 
 - `syntax_color_console`:
 
@@ -335,6 +394,11 @@ A list with 244 items:
 - `scroll_past_end_of_document`:
 
   Whether to allow scrolling past the end of a file.
+
+- `smooth_scrolling`:
+
+  Whether the source editor animates scrolling, e.g. when moving the
+  cursor or jumping to a line, instead of jumping instantly.
 
 - `highlight_r_function_calls`:
 
@@ -359,16 +423,14 @@ A list with 244 items:
 
 - `console_max_lines`:
 
-  The maximum number of console actions to store and display in the
-  console scrollback buffer.
+  The maximum number of lines of output to keep in the console
+  scrollback buffer. Very long lines are stored in chunks and may count
+  as more than one line, so slightly fewer lines than this may be
+  restored when a session resumes.
 
 - `ansi_console_mode`:
 
   How to treat ANSI escape codes in the console.
-
-- `limit_visible_console`:
-
-  Whether to only show a limited window of the total console output
 
 - `show_inline_toolbar_for_r_code_chunks`:
 
@@ -383,17 +445,42 @@ A list with 244 items:
 
   Whether to save all open, unsaved files before building the project.
 
+- `save_and_reload_workspace_on_build`:
+
+  Whether RStudio should save and reload the R workspace when building
+  the project.
+
 - `font_size_points`:
 
   The default editor font size, in points.
+
+- `editor_line_height`:
+
+  The editor line height, as a percentage of the font size.
 
 - `help_font_size_points`:
 
   The help panel font size, in points.
 
+- `enable_mousewheel_zoom`:
+
+  Use Ctrl+Mouse Wheel (Cmd+Mouse Wheel on macOS) to zoom the interface
+  in and out.
+
+- `mousewheel_zoom_debounce_ms`:
+
+  A delay in milliseconds to wait before applying the zoom level after a
+  mouse wheel event.
+
 - `editor_theme`:
 
   The name of the color theme to apply to the text editor in RStudio.
+
+- `ignore_project_appearance`:
+
+  Whether to ignore appearance settings (such as the editor theme)
+  configured at the project level, always using the global settings
+  instead.
 
 - `server_editor_font_enabled`:
 
@@ -414,6 +501,10 @@ A list with 244 items:
 - `default_project_location`:
 
   The directory path under which to place new projects by default.
+
+- `default_open_project_location`:
+
+  The default directory to use in file dialogs when opening a project.
 
 - `source_with_echo`:
 
@@ -480,6 +571,10 @@ A list with 244 items:
 
   Whether to enable RStudio's Packages pane.
 
+- `packages_source_column_enabled`:
+
+  Whether to display the Source column in the Package's pane.
+
 - `cpp_template`:
 
   C++ template.
@@ -541,10 +636,6 @@ A list with 244 items:
   Whether to show verbose diagnostic information when publishing
   content.
 
-- `enable_cloud_publish_ui`:
-
-  Whether to show UI for publishing content to Posit Cloud.
-
 - `publish_check_certificates`:
 
   Whether to check remote server SSL certificates when publishing
@@ -569,10 +660,21 @@ A list with 244 items:
   Whether to show the document outline by default when opening R
   Markdown documents.
 
+- `document_outline_font_size`:
+
+  The font size to use for items in the document outline.
+
 - `auto_run_setup_chunk`:
 
   Whether to automatically run an R Markdown document's Setup chunk
   before running other chunks.
+
+- `notebook_execute_inline_chunks`:
+
+  Whether to evaluate a notebook's inline R code in the current R
+  session when creating a notebook preview, so that inline code can use
+  objects in the global environment. When disabled, inline code is
+  evaluated in the background rendering process instead.
 
 - `hide_console_on_chunk_execute`:
 
@@ -604,6 +706,18 @@ A list with 244 items:
   Whether to track and save changes to system environment variables in
   the Terminal.
 
+- `terminal_ignored_environment_variables`:
+
+  Environment variables which should be ignored when tracking changed to
+  environment variables within a Terminal. Environment variables in this
+  list will not be saved when a Terminal instance is saved and restored.
+
+- `terminal_hooks`:
+
+  Enabled Terminal hooks? Required for Python terminal integration,
+  which places the active version of Python on the PATH in new Terminal
+  sessions.
+
 - `terminal_bell_style`:
 
   Terminal bell style
@@ -617,10 +731,21 @@ A list with 244 items:
 
   Whether web links displayed in the Terminal tab are made clickable.
 
+- `terminal_file_links`:
+
+  Whether file paths displayed in the Terminal tab can be opened with
+  Ctrl+Click (Cmd+Click on macOS).
+
 - `show_rmd_render_command`:
 
   Whether to print the render command use to knit R Markdown documents
   in the R Markdown tab.
+
+- `rmd_rename_in_scope_behavior`:
+
+  Controls whether the Rename in Scope command acts only upon the
+  current chunk, or upon all chunks in the document. Multiple executions
+  of the command will toggle between the two selection types.
 
 - `enable_text_drag`:
 
@@ -630,6 +755,11 @@ A list with 244 items:
 - `show_hidden_files`:
 
   Whether to show hidden files in the Files pane.
+
+- `delete_to_trash`:
+
+  Whether to move deleted files to the system Trash/Recycle Bin instead
+  of permanently deleting them.
 
 - `always_shown_files`:
 
@@ -646,6 +776,17 @@ A list with 244 items:
 
   Whether to sort file names naturally, so that e.g., file10.R comes
   after file9.R
+
+- `date_time_use_iso8601`:
+
+  Whether to display dates and times using the ISO-8601 format (e.g.
+  2026-03-09 14:30) instead of the format inferred from the system
+  region.
+
+- `date_time_use_utc`:
+
+  Whether to display dates and times in the UTC time zone instead of the
+  local time zone.
 
 - `sync_files_pane_working_dir`:
 
@@ -691,14 +832,33 @@ A list with 244 items:
 
   Whether to wrap around when going to the previous or next editor tab.
 
+- `highlight_active_tabs`:
+
+  Use a bold label and a blue overline to highlight the active document
+  tab.
+
+- `mousewheel_changes_editor_tab`:
+
+  Whether scrolling the mouse wheel over the editor tab bar changes the
+  active editor tab.
+
 - `global_theme`:
 
   The theme to use for the main RStudio user interface.
+
+- `use_dark_theme_modal_dialogs`:
+
+  Whether modal dialogs should use dark styling when a dark editor theme
+  is active.
 
 - `git_diff_ignore_whitespace`:
 
   Whether to ignore whitespace when generating diffs of version
   controlled files.
+
+- `git_signed_commits`:
+
+  Whether to sign git commits.
 
 - `console_double_click_select`:
 
@@ -724,6 +884,12 @@ A list with 244 items:
   Whether an renv environment should be created inside new projects by
   default.
 
+- `check_project_r_version`:
+
+  Whether to warn, and offer to switch, when the version of R recorded
+  in a project's renv lockfile or project file differs from the version
+  of R in use.
+
 - `root_document`:
 
   The root document to use when compiling PDF documents.
@@ -735,6 +901,13 @@ A list with 244 items:
 - `reuse_sessions_for_project_links`:
 
   Whether to reuse sessions when opening projects in RStudio Workbench.
+
+- `r_version_quick_pick`:
+
+  Whether the R version selector groups R installations by version and
+  offers a type-down search, instead of a single flat menu. Applies to
+  RStudio Pro and RStudio Workbench sessions that show the R version
+  selector; ignored elsewhere.
 
 - `vcs_enabled`:
 
@@ -772,9 +945,10 @@ A list with 244 items:
 
   Always use –preclean when installing package.
 
-- `use_internet2`:
+- `use_build_subdirectory`:
 
-  Whether to use Internet2 for networking on R for Windows.
+  When set, RStudio will build your package in a '\_build' sub-directory
+  of your current library paths.
 
 - `use_secure_download`:
 
@@ -822,10 +996,6 @@ A list with 244 items:
 
   The verbosity level to use with Clang (0 - 2)
 
-- `submit_crash_reports`:
-
-  Whether to automatically submit crash reports to RStudio.
-
 - `default_r_version`:
 
   The R version to use by default.
@@ -837,6 +1007,21 @@ A list with 244 items:
 - `data_viewer_max_cell_size`:
 
   The maximum number of characters to show in a data viewer cell.
+
+- `data_viewer_show_summary`:
+
+  Whether the Summary side panel is shown by default when opening the
+  data viewer.
+
+- `data_viewer_show_filters`:
+
+  Whether the data viewer filter UI is shown by default when opening the
+  data viewer.
+
+- `data_viewer_use_overlay_scrollbars`:
+
+  Whether the data viewer draws its own overlay scrollbars; when
+  disabled, native scrollbars are used instead.
 
 - `enable_screen_reader`:
 
@@ -861,13 +1046,14 @@ A list with 244 items:
   In source editor find panel, tab key moves focus directly from find
   text to replace text.
 
-- `show_focus_rectangles`:
-
-  Control with keyboard focus displays a visual focus indicator.
-
 - `show_panel_focus_rectangle`:
 
   Show which panel contains keyboard focus.
+
+- `focus_shortcut_minimizes_pane`:
+
+  Pressing a pane's shortcut, such as Ctrl+2 for the Console, while
+  focus is already in that pane minimizes the pane.
 
 - `auto_save_on_idle`:
 
@@ -881,6 +1067,19 @@ A list with 244 items:
 - `auto_save_on_blur`:
 
   Whether to automatically save when the editor loses focus.
+
+- `reduce_remote_filesystem_operations`:
+
+  When enabled, RStudio reduces background file monitoring, code
+  indexing, and external-edit checks for projects detected to be on a
+  network or remote filesystem. This improves responsiveness on slow
+  drives, at the cost of less frequent automatic refreshing of file
+  listings and version-control status.
+
+- `show_reduced_file_operations_notice`:
+
+  Whether to print a notice in the Console at startup when RStudio has
+  reduced background file operations for the current project.
 
 - `terminal_initial_directory`:
 
@@ -961,9 +1160,17 @@ A list with 244 items:
   List of path components; file monitor will ignore paths containing one
   or more of these components.
 
+- `file_monitor_use_gitignore`:
+
+  When enabled, directories ignored by Git (.gitignore rules) and their
+  contents will be excluded from project file monitoring and code
+  indexing.
+
 - `install_pkg_deps_individually`:
 
-  Whether to install R package dependencies one at a time.
+  Whether to install R package dependencies one at a time. Not used in
+  renv projects, where packages are always installed together so that
+  renv can resolve dependencies and install in parallel.
 
 - `graphics_backend`:
 
@@ -993,10 +1200,23 @@ A list with 244 items:
 
   The maximum amount of seconds of retry for save operations.
 
+- `save_files_durably`:
+
+  Whether to flush saved files all the way to physical storage so that
+  write failures (such as a full disk or an exceeded quota) are reported
+  rather than silently lost. Disabling this can improve save performance
+  on slow or networked filesystems, at the risk of not detecting some
+  failed writes.
+
 - `insert_native_pipe_operator`:
 
   Whether the Insert Pipe Operator command should use the native R pipe
   operator, \|\>
+
+- `insert_plus_in_ggplot_chains`:
+
+  Whether the Insert Pipe Operator command should insert '+' instead of
+  a pipe when the cursor is within a ggplot2 chain
 
 - `command_palette_mru`:
 
@@ -1029,13 +1249,18 @@ A list with 244 items:
 
 - `check_null_external_pointers`:
 
-  When enabled, RStudio will detect R objects containing null external
-  pointers when building the Environment pane, and avoid introspecting
-  their contents further.
+  (Deprecated) When enabled, RStudio will detect R objects containing
+  null external pointers when building the Environment pane, and avoid
+  introspecting their contents further. This preference is no longer
+  used.
 
 - `ui_language`:
 
   The IDE's user-interface language.
+
+- `autohide_menubar`:
+
+  Hide desktop menu bar until Alt key is pressed.
 
 - `native_file_dialogs`:
 
@@ -1060,15 +1285,165 @@ A list with 244 items:
 
   Disable Electron accessibility support.
 
+- `assistant`:
+
+  Select which AI assistant to use for code suggestions and assistance.
+
+- `chat_provider`:
+
+  Select which AI assistant to use for chat functionality.
+
+- `assistant_completions_trigger`:
+
+  Control when code suggestions are displayed in the editor.
+
+- `assistant_completions_delay`:
+
+  The delay (in milliseconds) before AI completions are requested after
+  the cursor position has changed.
+
+- `assistant_tab_key_behavior`:
+
+  Control the behavior of the Tab key when both AI code suggestions and
+  RStudio code completions are visible.
+
+- `assistant_indexing_enabled`:
+
+  When enabled, RStudio will index project files with the AI assistant.
+
+- `assistant_nes_enabled`:
+
+  When enabled, RStudio will display next edit suggestions as provided
+  by the active AI assistant when available.
+
+- `assistant_nes_autoshow`:
+
+  When enabled, next edit suggestions will be automatically displayed.
+  When disabled, suggestions will only be shown when hovering over the
+  gutter icon.
+
+- `edit_suggestion_diff_granularity`:
+
+  Control the granularity of change highlighting in edit suggestion
+  previews. Word-level highlighting marks whole changed words;
+  character-level highlighting marks individual changed characters.
+
+- `assistant_toolbar_button_visible`:
+
+  When enabled, the Posit Assistant button is displayed in the main
+  toolbar.
+
+- `assistant_use_system_ca`:
+
+  When enabled, the AI assistant agents trust the operating system
+  certificate store (e.g. the Windows Certificate Store or macOS
+  Keychain) in addition to Node.js's built-in certificate authorities.
+  Useful behind a TLS-inspecting proxy. Restart the R session for the
+  change to take effect.
+
+- `posit_assistant_test_manifest`:
+
+  Use a pre-release version of the Posit Assistant for testing purposes.
+  Do not use for production work.
+
+- `posit_assistant_update_check_interval_hours`:
+
+  The minimum number of hours between checks for a new version of the
+  Posit Assistant. Set to 0 to check every time.
+
 - `copilot_enabled`:
 
   When enabled, RStudio will use GitHub Copilot to provide code
   suggestions.
 
+- `copilot_completions_trigger`:
+
+  Control when code suggestions are displayed in the editor.
+
 - `copilot_completions_delay`:
 
   The delay (in milliseconds) before GitHub Copilot completions are
   requested after the cursor position has changed.
+
+- `copilot_tab_key_behavior`:
+
+  Control the behavior of the Tab key when both Copilot code suggestions
+  and RStudio code completions are visible.
+
+- `copilot_indexing_enabled`:
+
+  When enabled, RStudio will index project files with GitHub Copilot.
+
+- `copilot_nes_enabled`:
+
+  When enabled, RStudio will display next edit suggestions as provided
+  by Copilot when available.
+
+- `copilot_nes_autoshow`:
+
+  When enabled, next edit suggestions will be automatically displayed.
+  When disabled, suggestions will only be shown when hovering over the
+  gutter icon.
+
+- `copilot_show_messages`:
+
+  When enabled, RStudio will show account and billing messages from
+  GitHub Copilot in a message box.
+
+- `copilot_project_workspace`:
+
+  When enabled, RStudio will tell Copilot to use the current project's
+  directory as a workspace.
+
+- `project_name`:
+
+  User-provided name for the currently opened R project.
+
+- `run_background_job_default_working_dir`:
+
+  Default working directory in background job dialog.
+
+- `code_formatter`:
+
+  The formatter to use when reformatting code.
+
+- `code_formatter_styler_strict`:
+
+  When set, strict transformers will be used when formatting code. See
+  the `styler` package documentation for more details.
+
+- `code_formatter_external_command`:
+
+  The external command to be used when reformatting code.
+
+- `use_air_formatter`:
+
+  When set, RStudio will automatically select and use an appropriate
+  version of Air when formatting R code.
+
+- `air_formatter_require_toml`:
+
+  When set, Air will only be used to format R documents located within a
+  project or directory containing an air.toml file.
+
+- `reformat_on_save`:
+
+  When set, the selected formatter will be used to reformat documents on
+  save.
+
+- `project_user_data_directory`:
+
+  The folder in which RStudio should store project .Rproj.user data.
+
+- `console_highlight_conditions`:
+
+  When enabled, R errors, warnings, and messages will receive an
+  extended display with custom styles applied.
+
+- `julia_console_enabled`:
+
+  Whether the Console can run Julia, through the JuliaConnectoR package.
+  When set, Julia scripts and Julia chunks run in the Console's Julia.
 
 ## Source
 

@@ -70,9 +70,10 @@
 </h2>
 <ol style="list-style-type: decimal">
 <li>
-<p>Snapshot your RStudio preferences to a new GitHub gist. Set <code>path = "new private gist"</code> to keep your preferences private.</p>
+<p>Snapshot your RStudio preferences to a new private GitHub gist. Preview the values explicitly first if desired; previews never create a gist. OS exclusions improve portability but do not remove secrets or guarantee privacy.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/snapshot_prefs.html">snapshot_prefs_save</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"sync"</span>, path <span class="op">=</span> <span class="st">"new gist"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/snapshot_prefs.html">snapshot_prefs_save</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"sync"</span>, path <span class="op">=</span> <span class="st">"new private gist"</span>, preview <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/snapshot_prefs.html">snapshot_prefs_save</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"sync"</span>, path <span class="op">=</span> <span class="st">"new private gist"</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>✓ Created gist with id <span class="fl">96e8</span>c7f0a624bfed8018987185feb30b</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>ℹ Use this gist automatically by adding the following to your <span class="sc">~</span><span class="er">/</span>.Rprofile.</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>Call <span class="st">`</span><span class="at">usethis::edit_r_profile()</span><span class="st">`</span></span>
@@ -82,7 +83,7 @@
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>✓ Creating gist with user<span class="sc">-</span>prefs.json ... done</span>
 <span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>✓ Writing snapshot sync to new gist ... done</span></code></pre></div>
 </li>
-<li><p>Open your <code>~/.Rprofile</code> using <code>usethis::edit_r_profile()</code> and add the <code>rsprefs.gist_id</code> option from the output above.</p></li>
+<li><p>Open your <code>~/.Rprofile</code> using <code><a href="https://usethis.r-lib.org/reference/edit.html" class="external-link">usethis::edit_r_profile()</a></code> and add the <code>rsprefs.gist_id</code> option from the output above.</p></li>
 <li>
 <p>If you change your IDE preferences you can update your snapshot by name, using the gist ID found from the global option.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -178,13 +179,34 @@
 <span><span class="co">#&gt; panes: {"quadrants":["Source","TabSet1","Console","TabSet2"],"tabSet1":["History","Connections","Packages","Presentatio…</span></span></code></pre></div>
 </div>
 <div class="section level3">
+<h3 id="synchronize-shared-and-machine-specific-preferences">Synchronize shared and machine-specific preferences<a class="anchor" aria-label="anchor" href="#synchronize-shared-and-machine-specific-preferences"></a>
+</h3>
+<p>Use separate named snapshots for preferences shared across computers and those specific to one operating system or machine. Save the shared set with the default OS exclusions, then explicitly select machine-specific preferences. Because <code>include</code> takes precedence over OS exclusions, these names are retained in the machine snapshot.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># One JSON file can hold the whole collection of named snapshots.</span></span>
+<span><span class="va">path</span> <span class="op">&lt;-</span> <span class="st">"user-prefs.json"</span></span>
+<span><span class="fu"><a href="reference/snapshot_prefs.html">snapshot_prefs_save</a></span><span class="op">(</span><span class="st">"core"</span>, path <span class="op">=</span> <span class="va">path</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">machine_prefs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"initial_working_directory"</span>,</span>
+<span>  <span class="st">"git_exe_path"</span>,</span>
+<span>  <span class="st">"rmd_preferred_template_path"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/snapshot_prefs.html">snapshot_prefs_save</a></span><span class="op">(</span><span class="st">"work-mac"</span>, path <span class="op">=</span> <span class="va">path</span>, include <span class="op">=</span> <span class="va">machine_prefs</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Apply the core everywhere, then only this machine's snapshot.</span></span>
+<span><span class="fu"><a href="reference/snapshot_prefs.html">snapshot_prefs_use</a></span><span class="op">(</span><span class="st">"core"</span>, path <span class="op">=</span> <span class="va">path</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/snapshot_prefs.html">snapshot_prefs_use</a></span><span class="op">(</span><span class="st">"work-mac"</span>, path <span class="op">=</span> <span class="va">path</span>, exclude_os_prefs <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>The same collection can live in a private gist: create it with <code>path = "new private gist"</code> and then use its gist ID as <code>path</code> (or set <code>options(rsprefs.gist_id = "...")</code> and omit <code>path</code>). Applying each named snapshot is deliberate; rsprefs does not detect your OS or choose a machine snapshot automatically.</p>
+</div>
+<div class="section level3">
 <h3 id="reset-rstudios-defaults">Reset RStudio’s Defaults<a class="anchor" aria-label="anchor" href="#reset-rstudios-defaults"></a>
 </h3>
 <p>Occasionally, you might want to reset all of your preferences to RStudio’s “factory defaults”, for example when teaching or working with a beginner. To quickly reset all defaults, call</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/prefs_reset_defaults.html">prefs_reset_defaults</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>If you want to return to your personal preferences, you can undo the change to the defaults with</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/snapshot_prefs.html">snapshot_prefs_undo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>For a longer-term return to RStudio’s defaults, make sure that you’ve taken <a href="#quick-start">a snapshot of your personal preferences</a> before you reset.</p>
 </div>
@@ -193,14 +215,14 @@
 <h2 id="explore-preferences">Explore preferences<a class="anchor" aria-label="anchor" href="#explore-preferences"></a>
 </h2>
 <p>You can obtain a list of available preferences for your version of RStudio using:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">schema</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/prefs_schema.html">prefs_schema</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ! Using preference schema from RStudio v2022.02.0+443</span></span>
 <span><span class="co">#&gt; x Schema for current version v2022.2.0.443 is not available online (or is not different).</span></span>
 <span><span class="co">#&gt;</span></span></code></pre></div>
 <p>rsprefs includes the preference information for RStudio releases since 1.3.959. If you’re using dailies or preview versions fo RStudio, rsprefs will attempt to download the schema that matches your version, falling back to the latest version if one is not available.</p>
 <p>For quick reference, the latest preference details are included in the <code>prefs_rstudio</code> object.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prefs_rstudio</span></span>
 <span><span class="co">#&gt; run_rprofile_on_resume: false</span></span>
 <span><span class="co">#&gt; save_workspace: "ask"</span></span>
@@ -214,14 +236,14 @@
 <span><span class="co">#&gt; show_last_dot_value: false</span></span>
 <span><span class="co">#&gt; ... and 223 more</span></span></code></pre></div>
 <p>This list contains detailed information about every preference, so you can use autocomplete to explore the preferences.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prefs_rstudio</span><span class="op">$</span><span class="va">highlight_r_function_calls</span></span>
 <span><span class="co">#&gt; &lt;highlight_r_function_calls&gt;</span></span>
 <span><span class="co">#&gt; Whether to highlight R function calls in the code editor.</span></span>
 <span><span class="co">#&gt; Type: boolean</span></span>
 <span><span class="co">#&gt; Default: false</span></span>
 <span><span class="co">#&gt; Current: true</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prefs_rstudio</span><span class="op">$</span><span class="va">insert_native_pipe_operator</span></span>
 <span><span class="co">#&gt; &lt;insert_native_pipe_operator&gt;</span></span>
 <span><span class="co">#&gt; Whether the Insert Pipe Operator command should insert the native R pipe operator, |&gt;</span></span>
@@ -229,7 +251,7 @@
 <span><span class="co">#&gt; Default: false</span></span>
 <span><span class="co">#&gt; Current: false</span></span></code></pre></div>
 <p>The <code>prefs_rstudio</code> object also comes with helper functions to get, set and toggle preferences:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># $get() current preference value</span></span>
 <span><span class="va">original</span> <span class="op">&lt;-</span> <span class="va">prefs_rstudio</span><span class="op">$</span><span class="va">insert_native_pipe_operator</span><span class="op">$</span><span class="fu">get</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">original</span></span>

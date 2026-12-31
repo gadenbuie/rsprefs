@@ -65,16 +65,22 @@ all preferences regardless of source.</p></dd>
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Arguments passed on to <code><a href="snapshot_prefs.html">snapshot_prefs_save</a></code></p><dl><dt><code>include</code></dt>
-<dd><p>Names of RStudio preferences to include. If provided, only
-these preferences are included. See <a href="prefs_rstudio.html">prefs_rstudio</a> for preference names.</p></dd>
+<dd><p>Exact names of RStudio preferences to include. Explicit
+inclusion takes precedence over <code>source</code>, <code>exclude</code>, and
+<code>exclude_os_prefs</code>. Included names are kept regardless of their source,
+even when also excluded or machine-specific. Unknown names warn and are
+omitted. See <a href="prefs_rstudio.html">prefs_rstudio</a> for preference names.</p></dd>
 
     <dt><code>exclude</code></dt>
-<dd><p>Names of RStudio preferences to exclude from the snapshot. See
+<dd><p>Exact names of RStudio preferences to exclude from the
+snapshot. Names also supplied to <code>include</code> are retained. See
 <a href="prefs_rstudio.html">prefs_rstudio</a> for all of the preference names.</p></dd>
 
     <dt><code>exclude_os_prefs</code></dt>
 <dd><p>Excludes operating-system or machine-dependent
-system preferences from the snapshot or the snapshot restore.</p></dd>
+system preferences from the snapshot or the snapshot restore. This improves
+portability but is not a privacy filter and does not guarantee removal of
+secrets, local paths, or other machine details.</p></dd>
 
 
 </dl></dd>

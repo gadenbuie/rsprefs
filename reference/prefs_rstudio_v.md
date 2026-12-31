@@ -11,7 +11,7 @@ prefs_rstudio_v
 
 ## Format
 
-A list with preferences from 10 released versions of RStudio.
+A list with preferences from 29 released versions of RStudio.
 
 ## Source
 

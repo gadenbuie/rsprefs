@@ -94,17 +94,22 @@ would be included in the snapshot.</p></li>
 
 <dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
 <dd><p>A GitHub gist ID or local path where the snapshot should be
-saved. To create a new public gist, set <code>path = "new gist"</code>. For a new
-private gist, use <code>path = "new private gist"</code>.</p></dd>
+saved. For a new private gist (recommended), use
+<code>path = "new private gist"</code>. To create a public gist, set
+<code>path = "new gist"</code> or <code>"new public gist"</code>.</p></dd>
 
 
 <dt id="arg-include">include<a class="anchor" aria-label="anchor" href="#arg-include"></a></dt>
-<dd><p>Names of RStudio preferences to include. If provided, only
-these preferences are included. See <a href="prefs_rstudio.html">prefs_rstudio</a> for preference names.</p></dd>
+<dd><p>Exact names of RStudio preferences to include. Explicit
+inclusion takes precedence over <code>source</code>, <code>exclude</code>, and
+<code>exclude_os_prefs</code>. Included names are kept regardless of their source,
+even when also excluded or machine-specific. Unknown names warn and are
+omitted. See <a href="prefs_rstudio.html">prefs_rstudio</a> for preference names.</p></dd>
 
 
 <dt id="arg-exclude">exclude<a class="anchor" aria-label="anchor" href="#arg-exclude"></a></dt>
-<dd><p>Names of RStudio preferences to exclude from the snapshot. See
+<dd><p>Exact names of RStudio preferences to exclude from the
+snapshot. Names also supplied to <code>include</code> are retained. See
 <a href="prefs_rstudio.html">prefs_rstudio</a> for all of the preference names.</p></dd>
 
 
@@ -123,7 +128,9 @@ all preferences regardless of source.</p></dd>
 
 <dt id="arg-exclude-os-prefs">exclude_os_prefs<a class="anchor" aria-label="anchor" href="#arg-exclude-os-prefs"></a></dt>
 <dd><p>Excludes operating-system or machine-dependent
-system preferences from the snapshot or the snapshot restore.</p></dd>
+system preferences from the snapshot or the snapshot restore. This improves
+portability but is not a privacy filter and does not guarantee removal of
+secrets, local paths, or other machine details.</p></dd>
 
 
 <dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
@@ -139,6 +146,17 @@ included in the snapshot, but does not save or apply them.</p></dd>
 <dd><p>Prints or suppress informative output</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p><code>snapshot_prefs_use()</code> and <code>snapshot_prefs_undo()</code> invisibly return
+a data frame with one row per preference and columns <code>preference</code>,
+<code>status</code>, <code>reason</code>, <code>current</code>, <code>incoming</code>, and <code>error</code>. Status is one of
+<code>updated</code>, <code>unchanged</code>, <code>unsupported</code>, or <code>failed</code>; failed outcomes retain
+the original condition in <code>error</code>. With <code>preview = TRUE</code>,
+<code>snapshot_prefs_use()</code> visibly returns this data frame without applying
+preferences, using statuses <code>changed</code>, <code>unchanged</code>, <code>unsupported</code>, and
+<code>excluded</code>.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

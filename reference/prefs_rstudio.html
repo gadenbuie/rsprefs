@@ -44,7 +44,7 @@
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>A list with 244 items:</p><dl><dt><code>run_rprofile_on_resume</code></dt>
+    <p>A list with 315 items:</p><dl><dt><code>run_rprofile_on_resume</code></dt>
 <dd><p>Whether to run .Rprofile again after resuming a suspended R session.</p></dd>
 
 <dt><code>save_workspace</code></dt>
@@ -73,6 +73,9 @@
 
 <dt><code>show_last_dot_value</code></dt>
 <dd><p>Show the result of the last expression (.Last.value) in the Environment pane.</p></dd>
+
+<dt><code>show_hidden_objects</code></dt>
+<dd><p>Whether to show objects whose names begin with a dot in the Environment pane.</p></dd>
 
 <dt><code>line_ending_conversion</code></dt>
 <dd><p>The line ending format to use when saving files.</p></dd>
@@ -116,8 +119,14 @@
 <dt><code>num_spaces_for_tab</code></dt>
 <dd><p>The number of spaces to insert when pressing the Tab key.</p></dd>
 
+<dt><code>tab_character_width</code></dt>
+<dd><p>The number of columns a tab character occupies in R and C/C++ files. When 0, a tab character is as wide as one level of indentation. When this differs from the number of spaces for Tab and spaces are not inserted for Tab, indentation in those files is written as tab characters followed by spaces.</p></dd>
+
 <dt><code>auto_detect_indentation</code></dt>
 <dd><p>Whether to automatically detect indentation settings from file contents.</p></dd>
+
+<dt><code>show_git_diff_gutter</code></dt>
+<dd><p>Whether to mark lines added, changed, or removed since they were last staged or committed in the editor gutter, for files in a Git repository.</p></dd>
 
 <dt><code>show_margin</code></dt>
 <dd><p>Whether to show the margin guide in the RStudio code editor.</p></dd>
@@ -127,6 +136,12 @@
 
 <dt><code>margin_column</code></dt>
 <dd><p>The number of columns of text after which the margin is shown.</p></dd>
+
+<dt><code>margin_column_soft_wrap</code></dt>
+<dd><p>When set and soft-wrapping is enabled, soft-wrap at the margin column instead of editor width.</p></dd>
+
+<dt><code>margin_column_editor_width</code></dt>
+<dd><p>When set, the editor width will be clamped to the size of the margin column.</p></dd>
 
 <dt><code>show_invisibles</code></dt>
 <dd><p>Whether to show invisible characters, such as spaces and tabs, in the RStudio code editor.</p></dd>
@@ -142,6 +157,9 @@
 
 <dt><code>editor_keybindings</code></dt>
 <dd><p>The keybindings to use in the RStudio code editor.</p></dd>
+
+<dt><code>vim_load_vimrc</code></dt>
+<dd><p>Whether to load Vim key mappings from ~/.rstudio-vimrc, ~/.vimrc, or $XDG_CONFIG_HOME/vim/vimrc when Vim editor keybindings are enabled.</p></dd>
 
 <dt><code>insert_matching</code></dt>
 <dd><p>Whether to insert matching pairs, such as () and [], when the first is typed.</p></dd>
@@ -182,8 +200,14 @@
 <dt><code>code_completion_characters</code></dt>
 <dd><p>The number of characters in a symbol that can be entered before completions are offered.</p></dd>
 
+<dt><code>code_completion_include_already_used</code></dt>
+<dd><p>When set, RStudio will include all function arguments in the completion list, even if those arguments have already appeared to be used in the current function invocation.</p></dd>
+
 <dt><code>show_function_signature_tooltips</code></dt>
 <dd><p>Whether to show function signature tooltips during autocompletion.</p></dd>
+
+<dt><code>show_data_preview</code></dt>
+<dd><p>Whether a data preview is shown in the autocompletion help popup for datasets and values.</p></dd>
 
 <dt><code>show_diagnostics_r</code></dt>
 <dd><p>Whether to show diagnostic messages (such as syntax and usage errors) for R code as you type.</p></dd>
@@ -224,6 +248,9 @@
 <dt><code>warn_variable_defined_but_not_used</code></dt>
 <dd><p>Whether to generate a warning if a variable is defined without being used in the current scope</p></dd>
 
+<dt><code>warn_confusable_characters</code></dt>
+<dd><p>Whether to warn about characters in R code that look like ASCII but are not, such as the Cyrillic letter 'c' or typographic quotes</p></dd>
+
 <dt><code>auto_discover_package_dependencies</code></dt>
 <dd><p>Whether to automatically discover and offer to install missing R package dependencies.</p></dd>
 
@@ -243,7 +270,7 @@
 <dd><p>Whether to vertically align arguments to R function calls during automatic indentation.</p></dd>
 
 <dt><code>soft_wrap_r_files</code></dt>
-<dd><p>Whether to soft-wrap R source files, wrapping the text for display without inserting newline characters.</p></dd>
+<dd><p>Whether to soft-wrap source files, wrapping the text for display without inserting newline characters.</p></dd>
 
 <dt><code>soft_wrap_rmd_files</code></dt>
 <dd><p>Whether to soft-wrap R Markdown files (and similar types such as R HTML and R Notebooks)</p></dd>
@@ -254,8 +281,14 @@
 <dt><code>fold_style</code></dt>
 <dd><p>The style of folding to use.</p></dd>
 
+<dt><code>hierarchical_section_folding</code></dt>
+<dd><p>Whether section headers create nested folds based on their heading level (e.g. ## folds inside # sections).</p></dd>
+
 <dt><code>save_before_sourcing</code></dt>
 <dd><p>Whether to automatically save scripts before executing them.</p></dd>
+
+<dt><code>console_soft_wrap</code></dt>
+<dd><p>When enabled, console output will be wrapped at the console width.</p></dd>
 
 <dt><code>syntax_color_console</code></dt>
 <dd><p>Whether to use syntax highlighting in the R console.</p></dd>
@@ -265,6 +298,9 @@
 
 <dt><code>scroll_past_end_of_document</code></dt>
 <dd><p>Whether to allow scrolling past the end of a file.</p></dd>
+
+<dt><code>smooth_scrolling</code></dt>
+<dd><p>Whether the source editor animates scrolling, e.g. when moving the cursor or jumping to a line, instead of jumping instantly.</p></dd>
 
 <dt><code>highlight_r_function_calls</code></dt>
 <dd><p>Whether to highlight R function calls in the code editor.</p></dd>
@@ -282,13 +318,10 @@
 <dd><p>The maximum number of characters to display in a single line in the R console.</p></dd>
 
 <dt><code>console_max_lines</code></dt>
-<dd><p>The maximum number of console actions to store and display in the console scrollback buffer.</p></dd>
+<dd><p>The maximum number of lines of output to keep in the console scrollback buffer. Very long lines are stored in chunks and may count as more than one line, so slightly fewer lines than this may be restored when a session resumes.</p></dd>
 
 <dt><code>ansi_console_mode</code></dt>
 <dd><p>How to treat ANSI escape codes in the console.</p></dd>
-
-<dt><code>limit_visible_console</code></dt>
-<dd><p>Whether to only show a limited window of the total console output</p></dd>
 
 <dt><code>show_inline_toolbar_for_r_code_chunks</code></dt>
 <dd><p>Whether to show a toolbar on code chunks in R Markdown documents.</p></dd>
@@ -299,14 +332,29 @@
 <dt><code>save_files_before_build</code></dt>
 <dd><p>Whether to save all open, unsaved files before building the project.</p></dd>
 
+<dt><code>save_and_reload_workspace_on_build</code></dt>
+<dd><p>Whether RStudio should save and reload the R workspace when building the project.</p></dd>
+
 <dt><code>font_size_points</code></dt>
 <dd><p>The default editor font size, in points.</p></dd>
+
+<dt><code>editor_line_height</code></dt>
+<dd><p>The editor line height, as a percentage of the font size.</p></dd>
 
 <dt><code>help_font_size_points</code></dt>
 <dd><p>The help panel font size, in points.</p></dd>
 
+<dt><code>enable_mousewheel_zoom</code></dt>
+<dd><p>Use Ctrl+Mouse Wheel (Cmd+Mouse Wheel on macOS) to zoom the interface in and out.</p></dd>
+
+<dt><code>mousewheel_zoom_debounce_ms</code></dt>
+<dd><p>A delay in milliseconds to wait before applying the zoom level after a mouse wheel event.</p></dd>
+
 <dt><code>editor_theme</code></dt>
 <dd><p>The name of the color theme to apply to the text editor in RStudio.</p></dd>
+
+<dt><code>ignore_project_appearance</code></dt>
+<dd><p>Whether to ignore appearance settings (such as the editor theme) configured at the project level, always using the global settings instead.</p></dd>
 
 <dt><code>server_editor_font_enabled</code></dt>
 <dd><p>Whether to use a custom editor font in RStudio Server.</p></dd>
@@ -322,6 +370,9 @@
 
 <dt><code>default_project_location</code></dt>
 <dd><p>The directory path under which to place new projects by default.</p></dd>
+
+<dt><code>default_open_project_location</code></dt>
+<dd><p>The default directory to use in file dialogs when opening a project.</p></dd>
 
 <dt><code>source_with_echo</code></dt>
 <dd><p>Whether to echo R code when sourcing it.</p></dd>
@@ -371,6 +422,9 @@
 <dt><code>packages_pane_enabled</code></dt>
 <dd><p>Whether to enable RStudio's Packages pane.</p></dd>
 
+<dt><code>packages_source_column_enabled</code></dt>
+<dd><p>Whether to display the Source column in the Package's pane.</p></dd>
+
 <dt><code>cpp_template</code></dt>
 <dd><p>C++ template.</p></dd>
 
@@ -413,9 +467,6 @@
 <dt><code>show_publish_diagnostics</code></dt>
 <dd><p>Whether to show verbose diagnostic information when publishing content.</p></dd>
 
-<dt><code>enable_cloud_publish_ui</code></dt>
-<dd><p>Whether to show UI for publishing content to Posit Cloud.</p></dd>
-
 <dt><code>publish_check_certificates</code></dt>
 <dd><p>Whether to check remote server SSL certificates when publishing content.</p></dd>
 
@@ -431,8 +482,14 @@
 <dt><code>show_doc_outline_rmd</code></dt>
 <dd><p>Whether to show the document outline by default when opening R Markdown documents.</p></dd>
 
+<dt><code>document_outline_font_size</code></dt>
+<dd><p>The font size to use for items in the document outline.</p></dd>
+
 <dt><code>auto_run_setup_chunk</code></dt>
 <dd><p>Whether to automatically run an R Markdown document's Setup chunk before running other chunks.</p></dd>
+
+<dt><code>notebook_execute_inline_chunks</code></dt>
+<dd><p>Whether to evaluate a notebook's inline R code in the current R session when creating a notebook preview, so that inline code can use objects in the global environment. When disabled, inline code is evaluated in the background rendering process instead.</p></dd>
 
 <dt><code>hide_console_on_chunk_execute</code></dt>
 <dd><p>Whether to hide the R console when executing inline R Markdown chunks.</p></dd>
@@ -455,6 +512,12 @@
 <dt><code>terminal_track_environment</code></dt>
 <dd><p>Whether to track and save changes to system environment variables in the Terminal.</p></dd>
 
+<dt><code>terminal_ignored_environment_variables</code></dt>
+<dd><p>Environment variables which should be ignored when tracking changed to environment variables within a Terminal. Environment variables in this list will not be saved when a Terminal instance is saved and restored.</p></dd>
+
+<dt><code>terminal_hooks</code></dt>
+<dd><p>Enabled Terminal hooks? Required for Python terminal integration, which places the active version of Python on the PATH in new Terminal sessions.</p></dd>
+
 <dt><code>terminal_bell_style</code></dt>
 <dd><p>Terminal bell style</p></dd>
 
@@ -464,14 +527,23 @@
 <dt><code>terminal_weblinks</code></dt>
 <dd><p>Whether web links displayed in the Terminal tab are made clickable.</p></dd>
 
+<dt><code>terminal_file_links</code></dt>
+<dd><p>Whether file paths displayed in the Terminal tab can be opened with Ctrl+Click (Cmd+Click on macOS).</p></dd>
+
 <dt><code>show_rmd_render_command</code></dt>
 <dd><p>Whether to print the render command use to knit R Markdown documents in the R Markdown tab.</p></dd>
+
+<dt><code>rmd_rename_in_scope_behavior</code></dt>
+<dd><p>Controls whether the Rename in Scope command acts only upon the current chunk, or upon all chunks in the document. Multiple executions of the command will toggle between the two selection types.</p></dd>
 
 <dt><code>enable_text_drag</code></dt>
 <dd><p>Whether to enable moving text on the editing surface by clicking and dragging it.</p></dd>
 
 <dt><code>show_hidden_files</code></dt>
 <dd><p>Whether to show hidden files in the Files pane.</p></dd>
+
+<dt><code>delete_to_trash</code></dt>
+<dd><p>Whether to move deleted files to the system Trash/Recycle Bin instead of permanently deleting them.</p></dd>
 
 <dt><code>always_shown_files</code></dt>
 <dd><p>List of file names (case sensitive) that are always shown in the Files Pane, regardless of whether hidden files are shown</p></dd>
@@ -481,6 +553,12 @@
 
 <dt><code>sort_file_names_naturally</code></dt>
 <dd><p>Whether to sort file names naturally, so that e.g., file10.R comes after file9.R</p></dd>
+
+<dt><code>date_time_use_iso8601</code></dt>
+<dd><p>Whether to display dates and times using the ISO-8601 format (e.g. 2026-03-09 14:30) instead of the format inferred from the system region.</p></dd>
+
+<dt><code>date_time_use_utc</code></dt>
+<dd><p>Whether to display dates and times in the UTC time zone instead of the local time zone.</p></dd>
 
 <dt><code>sync_files_pane_working_dir</code></dt>
 <dd><p>Whether to change the directory in the Files pane automatically when the working directory in R changes.</p></dd>
@@ -512,11 +590,23 @@
 <dt><code>wrap_tab_navigation</code></dt>
 <dd><p>Whether to wrap around when going to the previous or next editor tab.</p></dd>
 
+<dt><code>highlight_active_tabs</code></dt>
+<dd><p>Use a bold label and a blue overline to highlight the active document tab.</p></dd>
+
+<dt><code>mousewheel_changes_editor_tab</code></dt>
+<dd><p>Whether scrolling the mouse wheel over the editor tab bar changes the active editor tab.</p></dd>
+
 <dt><code>global_theme</code></dt>
 <dd><p>The theme to use for the main RStudio user interface.</p></dd>
 
+<dt><code>use_dark_theme_modal_dialogs</code></dt>
+<dd><p>Whether modal dialogs should use dark styling when a dark editor theme is active.</p></dd>
+
 <dt><code>git_diff_ignore_whitespace</code></dt>
 <dd><p>Whether to ignore whitespace when generating diffs of version controlled files.</p></dd>
+
+<dt><code>git_signed_commits</code></dt>
+<dd><p>Whether to sign git commits.</p></dd>
 
 <dt><code>console_double_click_select</code></dt>
 <dd><p>Whether double-clicking should select a word in the Console pane.</p></dd>
@@ -533,6 +623,9 @@
 <dt><code>new_proj_use_renv</code></dt>
 <dd><p>Whether an renv environment should be created inside new projects by default.</p></dd>
 
+<dt><code>check_project_r_version</code></dt>
+<dd><p>Whether to warn, and offer to switch, when the version of R recorded in a project's renv lockfile or project file differs from the version of R in use.</p></dd>
+
 <dt><code>root_document</code></dt>
 <dd><p>The root document to use when compiling PDF documents.</p></dd>
 
@@ -541,6 +634,9 @@
 
 <dt><code>reuse_sessions_for_project_links</code></dt>
 <dd><p>Whether to reuse sessions when opening projects in RStudio Workbench.</p></dd>
+
+<dt><code>r_version_quick_pick</code></dt>
+<dd><p>Whether the R version selector groups R installations by version and offers a type-down search, instead of a single flat menu. Applies to RStudio Pro and RStudio Workbench sessions that show the R version selector; ignored elsewhere.</p></dd>
 
 <dt><code>vcs_enabled</code></dt>
 <dd><p>Whether to enable RStudio's version control system interface.</p></dd>
@@ -569,8 +665,8 @@
 <dt><code>clean_before_install</code></dt>
 <dd><p>Always use –preclean when installing package.</p></dd>
 
-<dt><code>use_internet2</code></dt>
-<dd><p>Whether to use Internet2 for networking on R for Windows.</p></dd>
+<dt><code>use_build_subdirectory</code></dt>
+<dd><p>When set, RStudio will build your package in a '_build' sub-directory of your current library paths.</p></dd>
 
 <dt><code>use_secure_download</code></dt>
 <dd><p>Whether to use secure downloads when fetching R packages.</p></dd>
@@ -605,9 +701,6 @@
 <dt><code>clang_verbose</code></dt>
 <dd><p>The verbosity level to use with Clang (0 - 2)</p></dd>
 
-<dt><code>submit_crash_reports</code></dt>
-<dd><p>Whether to automatically submit crash reports to RStudio.</p></dd>
-
 <dt><code>default_r_version</code></dt>
 <dd><p>The R version to use by default.</p></dd>
 
@@ -616,6 +709,15 @@
 
 <dt><code>data_viewer_max_cell_size</code></dt>
 <dd><p>The maximum number of characters to show in a data viewer cell.</p></dd>
+
+<dt><code>data_viewer_show_summary</code></dt>
+<dd><p>Whether the Summary side panel is shown by default when opening the data viewer.</p></dd>
+
+<dt><code>data_viewer_show_filters</code></dt>
+<dd><p>Whether the data viewer filter UI is shown by default when opening the data viewer.</p></dd>
+
+<dt><code>data_viewer_use_overlay_scrollbars</code></dt>
+<dd><p>Whether the data viewer draws its own overlay scrollbars; when disabled, native scrollbars are used instead.</p></dd>
 
 <dt><code>enable_screen_reader</code></dt>
 <dd><p>Support accessibility aids such as screen readers.</p></dd>
@@ -632,11 +734,11 @@
 <dt><code>find_panel_legacy_tab_sequence</code></dt>
 <dd><p>In source editor find panel, tab key moves focus directly from find text to replace text.</p></dd>
 
-<dt><code>show_focus_rectangles</code></dt>
-<dd><p>Control with keyboard focus displays a visual focus indicator.</p></dd>
-
 <dt><code>show_panel_focus_rectangle</code></dt>
 <dd><p>Show which panel contains keyboard focus.</p></dd>
+
+<dt><code>focus_shortcut_minimizes_pane</code></dt>
+<dd><p>Pressing a pane's shortcut, such as Ctrl+2 for the Console, while focus is already in that pane minimizes the pane.</p></dd>
 
 <dt><code>auto_save_on_idle</code></dt>
 <dd><p>How to deal with changes to documents on idle.</p></dd>
@@ -646,6 +748,12 @@
 
 <dt><code>auto_save_on_blur</code></dt>
 <dd><p>Whether to automatically save when the editor loses focus.</p></dd>
+
+<dt><code>reduce_remote_filesystem_operations</code></dt>
+<dd><p>When enabled, RStudio reduces background file monitoring, code indexing, and external-edit checks for projects detected to be on a network or remote filesystem. This improves responsiveness on slow drives, at the cost of less frequent automatic refreshing of file listings and version-control status.</p></dd>
+
+<dt><code>show_reduced_file_operations_notice</code></dt>
+<dd><p>Whether to print a notice in the Console at startup when RStudio has reduced background file operations for the current project.</p></dd>
 
 <dt><code>terminal_initial_directory</code></dt>
 <dd><p>Initial directory for new terminals.</p></dd>
@@ -704,8 +812,11 @@
 <dt><code>file_monitor_ignored_components</code></dt>
 <dd><p>List of path components; file monitor will ignore paths containing one or more of these components.</p></dd>
 
+<dt><code>file_monitor_use_gitignore</code></dt>
+<dd><p>When enabled, directories ignored by Git (.gitignore rules) and their contents will be excluded from project file monitoring and code indexing.</p></dd>
+
 <dt><code>install_pkg_deps_individually</code></dt>
-<dd><p>Whether to install R package dependencies one at a time.</p></dd>
+<dd><p>Whether to install R package dependencies one at a time. Not used in renv projects, where packages are always installed together so that renv can resolve dependencies and install in parallel.</p></dd>
 
 <dt><code>graphics_backend</code></dt>
 <dd><p>R graphics backend.</p></dd>
@@ -728,8 +839,14 @@
 <dt><code>save_retry_timeout</code></dt>
 <dd><p>The maximum amount of seconds of retry for save operations.</p></dd>
 
+<dt><code>save_files_durably</code></dt>
+<dd><p>Whether to flush saved files all the way to physical storage so that write failures (such as a full disk or an exceeded quota) are reported rather than silently lost. Disabling this can improve save performance on slow or networked filesystems, at the risk of not detecting some failed writes.</p></dd>
+
 <dt><code>insert_native_pipe_operator</code></dt>
 <dd><p>Whether the Insert Pipe Operator command should use the native R pipe operator, |&gt;</p></dd>
+
+<dt><code>insert_plus_in_ggplot_chains</code></dt>
+<dd><p>Whether the Insert Pipe Operator command should insert '+' instead of a pipe when the cursor is within a ggplot2 chain</p></dd>
 
 <dt><code>command_palette_mru</code></dt>
 <dd><p>Whether to keep track of recently used commands in the Command Palette</p></dd>
@@ -750,10 +867,13 @@
 <dd><p>When enabled, if the active project contains a Python virtual environment, then RStudio will automatically activate this environment on startup.</p></dd>
 
 <dt><code>check_null_external_pointers</code></dt>
-<dd><p>When enabled, RStudio will detect R objects containing null external pointers when building the Environment pane, and avoid introspecting their contents further.</p></dd>
+<dd><p>(Deprecated) When enabled, RStudio will detect R objects containing null external pointers when building the Environment pane, and avoid introspecting their contents further. This preference is no longer used.</p></dd>
 
 <dt><code>ui_language</code></dt>
 <dd><p>The IDE's user-interface language.</p></dd>
+
+<dt><code>autohide_menubar</code></dt>
+<dd><p>Hide desktop menu bar until Alt key is pressed.</p></dd>
 
 <dt><code>native_file_dialogs</code></dt>
 <dd><p>Whether RStudio Desktop will use the operating system's native File and Message dialog boxes.</p></dd>
@@ -770,11 +890,104 @@
 <dt><code>disable_renderer_accessibility</code></dt>
 <dd><p>Disable Electron accessibility support.</p></dd>
 
+<dt><code>assistant</code></dt>
+<dd><p>Select which AI assistant to use for code suggestions and assistance.</p></dd>
+
+<dt><code>chat_provider</code></dt>
+<dd><p>Select which AI assistant to use for chat functionality.</p></dd>
+
+<dt><code>assistant_completions_trigger</code></dt>
+<dd><p>Control when code suggestions are displayed in the editor.</p></dd>
+
+<dt><code>assistant_completions_delay</code></dt>
+<dd><p>The delay (in milliseconds) before AI completions are requested after the cursor position has changed.</p></dd>
+
+<dt><code>assistant_tab_key_behavior</code></dt>
+<dd><p>Control the behavior of the Tab key when both AI code suggestions and RStudio code completions are visible.</p></dd>
+
+<dt><code>assistant_indexing_enabled</code></dt>
+<dd><p>When enabled, RStudio will index project files with the AI assistant.</p></dd>
+
+<dt><code>assistant_nes_enabled</code></dt>
+<dd><p>When enabled, RStudio will display next edit suggestions as provided by the active AI assistant when available.</p></dd>
+
+<dt><code>assistant_nes_autoshow</code></dt>
+<dd><p>When enabled, next edit suggestions will be automatically displayed. When disabled, suggestions will only be shown when hovering over the gutter icon.</p></dd>
+
+<dt><code>edit_suggestion_diff_granularity</code></dt>
+<dd><p>Control the granularity of change highlighting in edit suggestion previews. Word-level highlighting marks whole changed words; character-level highlighting marks individual changed characters.</p></dd>
+
+<dt><code>assistant_toolbar_button_visible</code></dt>
+<dd><p>When enabled, the Posit Assistant button is displayed in the main toolbar.</p></dd>
+
+<dt><code>assistant_use_system_ca</code></dt>
+<dd><p>When enabled, the AI assistant agents trust the operating system certificate store (e.g. the Windows Certificate Store or macOS Keychain) in addition to Node.js's built-in certificate authorities. Useful behind a TLS-inspecting proxy. Restart the R session for the change to take effect.</p></dd>
+
+<dt><code>posit_assistant_test_manifest</code></dt>
+<dd><p>Use a pre-release version of the Posit Assistant for testing purposes. Do not use for production work.</p></dd>
+
+<dt><code>posit_assistant_update_check_interval_hours</code></dt>
+<dd><p>The minimum number of hours between checks for a new version of the Posit Assistant. Set to 0 to check every time.</p></dd>
+
 <dt><code>copilot_enabled</code></dt>
 <dd><p>When enabled, RStudio will use GitHub Copilot to provide code suggestions.</p></dd>
 
+<dt><code>copilot_completions_trigger</code></dt>
+<dd><p>Control when code suggestions are displayed in the editor.</p></dd>
+
 <dt><code>copilot_completions_delay</code></dt>
 <dd><p>The delay (in milliseconds) before GitHub Copilot completions are requested after the cursor position has changed.</p></dd>
+
+<dt><code>copilot_tab_key_behavior</code></dt>
+<dd><p>Control the behavior of the Tab key when both Copilot code suggestions and RStudio code completions are visible.</p></dd>
+
+<dt><code>copilot_indexing_enabled</code></dt>
+<dd><p>When enabled, RStudio will index project files with GitHub Copilot.</p></dd>
+
+<dt><code>copilot_nes_enabled</code></dt>
+<dd><p>When enabled, RStudio will display next edit suggestions as provided by Copilot when available.</p></dd>
+
+<dt><code>copilot_nes_autoshow</code></dt>
+<dd><p>When enabled, next edit suggestions will be automatically displayed. When disabled, suggestions will only be shown when hovering over the gutter icon.</p></dd>
+
+<dt><code>copilot_show_messages</code></dt>
+<dd><p>When enabled, RStudio will show account and billing messages from GitHub Copilot in a message box.</p></dd>
+
+<dt><code>copilot_project_workspace</code></dt>
+<dd><p>When enabled, RStudio will tell Copilot to use the current project's directory as a workspace.</p></dd>
+
+<dt><code>project_name</code></dt>
+<dd><p>User-provided name for the currently opened R project.</p></dd>
+
+<dt><code>run_background_job_default_working_dir</code></dt>
+<dd><p>Default working directory in background job dialog.</p></dd>
+
+<dt><code>code_formatter</code></dt>
+<dd><p>The formatter to use when reformatting code.</p></dd>
+
+<dt><code>code_formatter_styler_strict</code></dt>
+<dd><p>When set, strict transformers will be used when formatting code. See the <code>styler</code> package documentation for more details.</p></dd>
+
+<dt><code>code_formatter_external_command</code></dt>
+<dd><p>The external command to be used when reformatting code.</p></dd>
+
+<dt><code>use_air_formatter</code></dt>
+<dd><p>When set, RStudio will automatically select and use an appropriate version of Air when formatting R code.</p></dd>
+
+<dt><code>air_formatter_require_toml</code></dt>
+<dd><p>When set, Air will only be used to format R documents located within a project or directory containing an air.toml file.</p></dd>
+
+<dt><code>reformat_on_save</code></dt>
+<dd><p>When set, the selected formatter will be used to reformat documents on save.</p></dd>
+
+<dt><code>project_user_data_directory</code></dt>
+<dd><p>The folder in which RStudio should store project .Rproj.user data.</p></dd>
+
+<dt><code>console_highlight_conditions</code></dt>
+<dd><p>When enabled, R errors, warnings, and messages will receive an extended display with custom styles applied.</p></dd>
+
+<dt><code>julia_console_enabled</code></dt>
+<dd><p>Whether the Console can run Julia, through the JuliaConnectoR package. When set, Julia scripts and Julia chunks run in the Console's Julia.</p></dd>
 
 
 </dl></div>

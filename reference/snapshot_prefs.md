@@ -53,20 +53,23 @@ snapshot_prefs_undo(verbose = TRUE)
 
 - path:
 
-  A GitHub gist ID or local path where the snapshot should be saved. To
-  create a new public gist, set `path = "new gist"`. For a new private
-  gist, use `path = "new private gist"`.
+  A GitHub gist ID or local path where the snapshot should be saved. For
+  a new private gist (recommended), use `path = "new private gist"`. To
+  create a public gist, set `path = "new gist"` or `"new public gist"`.
 
 - include:
 
-  Names of RStudio preferences to include. If provided, only these
-  preferences are included. See
+  Exact names of RStudio preferences to include. Explicit inclusion
+  takes precedence over `source`, `exclude`, and `exclude_os_prefs`.
+  Included names are kept regardless of their source, even when also
+  excluded or machine-specific. Unknown names warn and are omitted. See
   [prefs_rstudio](http://pkg.garrickadenbuie.com/rsprefs/reference/prefs_rstudio.md)
   for preference names.
 
 - exclude:
 
-  Names of RStudio preferences to exclude from the snapshot. See
+  Exact names of RStudio preferences to exclude from the snapshot. Names
+  also supplied to `include` are retained. See
   [prefs_rstudio](http://pkg.garrickadenbuie.com/rsprefs/reference/prefs_rstudio.md)
   for all of the preference names.
 
@@ -93,7 +96,9 @@ snapshot_prefs_undo(verbose = TRUE)
 - exclude_os_prefs:
 
   Excludes operating-system or machine-dependent system preferences from
-  the snapshot or the snapshot restore.
+  the snapshot or the snapshot restore. This improves portability but is
+  not a privacy filter and does not guarantee removal of secrets, local
+  paths, or other machine details.
 
 - overwrite:
 
@@ -107,6 +112,17 @@ snapshot_prefs_undo(verbose = TRUE)
 - verbose:
 
   Prints or suppress informative output
+
+## Value
+
+`snapshot_prefs_use()` and `snapshot_prefs_undo()` invisibly return a
+data frame with one row per preference and columns `preference`,
+`status`, `reason`, `current`, `incoming`, and `error`. Status is one of
+`updated`, `unchanged`, `unsupported`, or `failed`; failed outcomes
+retain the original condition in `error`. With `preview = TRUE`,
+`snapshot_prefs_use()` visibly returns this data frame without applying
+preferences, using statuses `changed`, `unchanged`, `unsupported`, and
+`excluded`.
 
 ## Examples
 
