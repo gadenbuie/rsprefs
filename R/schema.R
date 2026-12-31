@@ -39,13 +39,15 @@ prefs_schema <- function(version = NULL, quiet = FALSE) {
 
   cache_dir <- prefs_schema_cache_dir()
   path <- fs::path(cache_dir, as.character(v_rstudio), ext = "rds")
+  cache_write <- TRUE
   if (fs::file_exists(path)) {
     cached <- tryCatch(
       readRDS(path),
       error = function(err) {
         tryCatch(
-          fs::file_delete(path),
+          prefs_schema_cache_delete(path),
           error = function(cleanup_err) {
+            cache_write <<- FALSE
             cli::cli_warn(
               "Could not remove invalid schema cache {.path {path}}: {conditionMessage(cleanup_err)}"
             )
@@ -71,8 +73,6 @@ prefs_schema <- function(version = NULL, quiet = FALSE) {
     error = function(err) {
       v_closest_str <- names(v_closest_release)[[1]]
       if (!quiet) {
-        # only report underlying problem if it isn't a download error
-        err <- if (!identical(match.fun(err$call[[1]]), open.connection)) err
         cli::cli_inform(
           c(
             "{cli::col_yellow('!')} Using preference schema from RStudio {.strong v{v_closest_str}}",
@@ -85,7 +85,7 @@ prefs_schema <- function(version = NULL, quiet = FALSE) {
     }
   )
 
-  if (success) {
+  if (success && cache_write) {
     # if we downloaded a schema, stash it for later
     fs::dir_create(fs::path_dir(path), recurse = TRUE)
     temporary <- tempfile(tmpdir = fs::path_dir(path), fileext = ".rds")
@@ -116,6 +116,10 @@ prefs_schema_url <- function(tag) {
 
 prefs_schema_cache_dir <- function() {
   rappdirs::user_data_dir("rsprefs")
+}
+
+prefs_schema_cache_delete <- function(path) {
+  fs::file_delete(path)
 }
 
 rstudio_version <- function(x = NULL) {
