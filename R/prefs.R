@@ -47,7 +47,10 @@
 #'   a data frame with one row per preference and columns `preference`,
 #'   `status`, `current`, `incoming`, `reason`, and `error`. Status is one of
 #'   `updated`, `unchanged`, `unsupported`, or `failed`; failed outcomes retain
-#'   the original condition in `error`.
+#'   the original condition in `error`. With `preview = TRUE`,
+#'   `snapshot_prefs_use()` visibly returns this data frame without applying
+#'   preferences, using statuses `changed`, `unchanged`, `unsupported`, and
+#'   `excluded`.
 #' @param exclude_os_prefs Excludes operating-system or machine-dependent
 #'   system preferences from the snapshot or the snapshot restore.
 #'
@@ -173,7 +176,7 @@ snapshot_prefs_use <- function(
   snap <- snap[!grepl("^[$]", names(snap))]
 
   if (isTRUE(preview)) {
-    return(as_rs_pref_list(snap, name = name))
+    return(prefs_preview_diff(snap, exclude_os_prefs = exclude_os_prefs))
   }
 
   if (isTRUE(exclude_os_prefs)) {
@@ -512,6 +515,85 @@ cli_process_failed <- function(...) {
   cli::cli_process_failed(...)
 }
 
+prefs_preview_diff <- function(prefs, exclude_os_prefs = TRUE) {
+  schema <- prefs_schema(quiet = TRUE)
+  supported <- intersect(names(prefs), names(schema))
+  current <- if (length(supported)) {
+    prefs_rstudio_read(include = supported)
+  } else {
+    list()
+  }
+
+  status <- character(length(prefs))
+  reason <- character(length(prefs))
+  current_values <- vector("list", length(prefs))
+  incoming_values <- vector("list", length(prefs))
+
+  for (i in seq_along(prefs)) {
+    name <- names(prefs)[[i]]
+    current_values[i] <- current[name]
+    incoming_values[i] <- prefs[i]
+
+    if (!name %in% names(schema)) {
+      status[[i]] <- "unsupported"
+      reason[[i]] <- "Not supported by this RStudio version"
+    } else if (
+      isTRUE(exclude_os_prefs) && !name %in% prefs_exclude_os_prefs(name)
+    ) {
+      status[[i]] <- "excluded"
+      reason[[i]] <- "Excluded as operating-system or machine-specific"
+    } else if (pref_values_equal(current_values[[i]], incoming_values[[i]])) {
+      status[[i]] <- "unchanged"
+    } else {
+      status[[i]] <- "changed"
+    }
+  }
+
+  pref_results(
+    preference = names(prefs),
+    status = status,
+    current = current_values,
+    incoming = incoming_values,
+    reason = reason,
+    error = vector("list", length(prefs)),
+    class = "rsprefs_preview"
+  )
+}
+
+#' @export
+print.rsprefs_preview <- function(x, ..., n = 20L) {
+  checkmate::assert_int(n, null.ok = TRUE)
+  total <- nrow(x)
+  if (!is.null(n) && total > n) {
+    x <- x[seq_len(n), ]
+  }
+
+  cli::cli_text("Snapshot restore preview:")
+  for (i in seq_len(nrow(x))) {
+    name <- x$preference[[i]]
+    status <- x$status[[i]]
+    width <- max(
+      10,
+      floor((cli::console_width() - nchar(name) - nchar(status) - 10) / 2)
+    )
+    current <- cli::ansi_strtrim(pref_value_label(x$current[[i]]), width)
+    incoming <- cli::ansi_strtrim(pref_value_label(x$incoming[[i]]), width)
+    cli::cli_text(
+      "{.strong {name}} [{status}]: {current} -> {incoming}"
+    )
+  }
+  if (total > nrow(x)) {
+    cli::cli_text("... and {total - nrow(x)} more")
+  }
+  invisible(x)
+}
+
+pref_value_label <- function(x) {
+  as.character(
+    jsonlite::toJSON(x, null = "null", auto_unbox = TRUE, digits = NA)
+  )
+}
+
 prefs_rstudio_write <- function(prefs, verbose = FALSE, with_undo = TRUE) {
   requires_rstudioapi(has_fun = "writeRStudioPreference")
 
@@ -607,7 +689,12 @@ prefs_rstudio_write <- function(prefs, verbose = FALSE, with_undo = TRUE) {
 
 pref_values_equal <- function(current, incoming) {
   normalize <- function(x) {
-    json <- jsonlite::toJSON(x, null = "null", auto_unbox = TRUE)
+    json <- jsonlite::toJSON(
+      x,
+      null = "null",
+      auto_unbox = TRUE,
+      digits = NA
+    )
     jsonlite::fromJSON(json, simplifyVector = FALSE)
   }
   identical(normalize(current), normalize(incoming))
