@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: update-rstudio-prefs
+  cancel-in-progress: false
+
 jobs:
   update-prefs:
     if: github.repository == 'gadenbuie/rsprefs'
